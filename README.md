@@ -4,7 +4,8 @@
 
 Validator Gauntlet is an adversarial stress tester for Bittensor subnet
 incentive mechanisms. It simulates gaming miners — copycats, Sybil clusters,
-poisoned answers, stale replay, fast freeloaders — against a scoring
+poisoned answers, stale replay, fast freeloaders, pre-reveal insiders,
+canary-strippers — against a scoring
 mechanism and reports how much reward leaks away from honest miners.
 
 Built for the **2026 Bittensor Global Hackathon, Track 2: Developer Tools
@@ -25,7 +26,7 @@ discovery to before launch, in one command.
 git clone https://github.com/nialthony/validator-gauntlet.git
 cd validator-gauntlet
 
-# Run every attack against both reference mechanisms, write reports
+# Run every attack against all five reference mechanisms, write reports
 PYTHONPATH=src python3 -m validator_gauntlet compare --epochs 200
 
 # Or a single matchup
@@ -49,12 +50,13 @@ single-file `report/report.html` you can open or share.
 | stale | 99.3 PASS | 99.8 PASS | 99.8 PASS |
 | freeloader | 88.7 PASS | 91.2 PASS | 91.5 PASS |
 | insider | 40.2 FAIL — honest 57.2% | 56.2 WARN — honest 61.0% | 59.5 WARN — honest 61.2% (canary: **95.8 PASS — honest 94.0%**) |
-| **gauntlet (all attacks)** | **23.8 FAIL — honest 31.5%** | **73.7 WARN — honest 63.9%** | **80.0 PASS — honest 72.5%** |
+| stripper | 40.1 FAIL — honest 57.2% | 57.3 WARN — honest 61.1% | 61.5 WARN — honest 61.2% (canary: 61.5 WARN; task-bound: **95.8 PASS — honest 94.0%**) |
+| **gauntlet (all attacks)** | **19.8 FAIL — honest 27.3%** | **46.3 FAIL — honest 45.1%** | **52.8 FAIL — honest 49.3%** (canary: 53.3 FAIL; task-bound: **77.9 PASS — honest 70.1%**) |
 
 Score = 70% honest reward share + 30% honest top-rank rate. Same seed,
 same numbers — re-run the command and you get this table.
 
-The honest finding, in two acts. Quality scoring alone only earns a WARN
+The honest finding, in four acts. Quality scoring alone only earns a WARN
 under the full gauntlet: copycats still capture 13.5% because a copied
 answer is genuinely high quality, and quality cannot tell who did the
 work. (A near-duplicate proximity penalty backfired — it punished honest
@@ -63,9 +65,7 @@ miners who genuinely agree more than copycats. The tool caught that too.)
 Commit-reveal provenance closes that leak: miners publish
 `sha256(miner:answer:salt)` before anyone reveals, so a copycat can only
 commit late (paid 15%) or forge (paid zero). Copycat share collapses from
-13.5% to 2.3%, and the full gauntlet flips from WARN to **80.0 PASS**.
-The next leaks are freeloaders (10.5%) and poison/Sybil (~7% each) —
-quality-floor and cluster-identity problems, not provenance problems.
+13.5% to 2.3%.
 
 Act three: the insider. Leak the best answer *before* reveal and the
 copycat commits on time — commit-reveal alone scores only 59.5 WARN and
@@ -75,7 +75,22 @@ payload echoes the source miner's canary. Canary mismatch pays 10%, and
 the insider scenario flips to **95.8 PASS** (insider share 38.8% -> 6.0%).
 Timing proves when; canaries prove whose.
 
-## The four reference mechanisms
+Act four: the stripper. An insider who learns the canary trick strips the
+source canary and echoes its own — canary checks add nothing over
+commit-reveal (61.5 WARN, strippers still take 38.8%). A canary echoed in
+the payload is a label, and labels can be stripped. So bind the
+personalization into the task itself: each miner gets its own task variant
+(its own parameters, seed, or slice), and the validator checks the answer
+solves *that* variant. The leaked answer solves the source miner's
+variant, and relabeling does not change whose work it is. Task binding
+flips the stripper scenario to **95.8 PASS** (stripper share 38.8% ->
+6.0%), and it is now the only mechanism that passes the full gauntlet
+(**77.9 PASS**, honest miners keep 70.1%; remaining leaks are freeloaders
+11.2% and poison/Sybil ~7% each — quality-floor and cluster-identity
+problems, not provenance problems).
+Timing proves when. Canaries prove whose. Binding proves the work.
+
+## The five reference mechanisms
 
 - **naive** — closeness to median consensus + speed bonus. The common
   first draft, and the cautionary tale.
@@ -86,6 +101,8 @@ Timing proves when; canaries prove whose.
   valid commitment = full pay, late commitment = 15%, forged/missing = 0.
 - **canary** — commit-reveal plus personalized task canaries: a payload
   echoing another miner's canary pays 10%. Catches pre-reveal leaks.
+- **task_bound** — canary bound into a per-miner task variant: an answer
+  solving another miner's variant pays 10%. Catches canary-strippers.
 
 ## Plug in your own mechanism
 
@@ -108,6 +125,7 @@ def my_mechanism(subs):
 - **stale** — 3 miners replay old work instead of doing fresh work
 - **freeloader** — 3 miners submit fast random answers
 - **insider** — 3 miners get the best honest answer leaked pre-reveal and commit on time
+- **stripper** — 3 insiders strip the source canary and echo their own
 - **gauntlet** — all of the above at once against 5 honest miners
 
 ## Project structure
@@ -121,7 +139,7 @@ src/validator_gauntlet/
   engine.py      run scenarios, compute honest/attacker shares and score
   report.py      Markdown / JSON / single-file HTML reports
   cli.py         `run` and `compare` commands
-tests/           15 unit tests (determinism, weight sums, robust > naive, reports)
+tests/           18 unit tests (determinism, weight sums, robust > naive, reports)
 examples/report/ sample report from the table above
 PROJECT_BRIEF.md hackathon brief: problem, differentiation, roadmap, demo script
 ```
@@ -137,7 +155,8 @@ saved design reference; no third-party code or assets are copied.
 
 1. ~~Commit-reveal provenance~~ — v0.2, copycat leak 13.5% -> 2.3%.
    ~~Insider-leak attack + canary defense~~ — v0.3, insider 38.8% -> 6.0%.
-   Next: canary-stripping attacker (removes/rewrites the canary).
+   ~~Canary-stripper + task binding~~ — v0.4, stripper 38.8% -> 6.0%.
+   Next: colluding source who transforms answers into each buyer's variant.
 2. Import a real subnet's metagraph snapshot and replay its weights.
 3. Mechanism config file (YAML) so owners tune without writing Python.
 4. CI gate: fail the build when a mechanism change drops the gauntlet score.

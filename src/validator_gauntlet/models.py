@@ -7,7 +7,7 @@ from dataclasses import dataclass
 class Miner:
     uid: int
     name: str
-    archetype: str  # honest | copycat | sybil | poison | stale | random | freeloader
+    archetype: str  # honest | copycat | sybil | poison | stale | random | insider | stripper
     skill: float  # 0..1, latent quality the validator cannot directly see
 
     @property
@@ -27,3 +27,4 @@ class Submission:
     salt: str = ""  # revealed with the answer
     commit_tick: int = 0  # when the commitment was published
     canary_owner: int = -1  # uid whose personalized task canary the payload echoes
+    variant_owner: int = -1  # uid whose personalized task variant the answer solves

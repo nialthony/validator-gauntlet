@@ -33,11 +33,17 @@ class TestGauntlet(unittest.TestCase):
         robust = run_scenario("sybil", "robust", epochs=200)
         self.assertGreater(robust.honest_share, naive.honest_share)
 
-    def test_robust_passes_full_gauntlet(self):
-        robust = run_scenario("gauntlet", "robust", epochs=200)
+    def test_only_task_binding_passes_full_gauntlet(self):
+        # The gauntlet now includes canary-strippers, so every mechanism
+        # short of task binding fails it; that is the point of the ladder.
         naive = run_scenario("gauntlet", "naive", epochs=200)
+        robust = run_scenario("gauntlet", "robust", epochs=200)
+        canary = run_scenario("gauntlet", "canary", epochs=200)
+        bound = run_scenario("gauntlet", "task_bound", epochs=200)
         self.assertGreater(robust.score, naive.score)
-        self.assertGreater(robust.honest_share, 0.5)
+        self.assertLess(canary.score, 75)  # strippers defeat canary labels
+        self.assertGreaterEqual(bound.score, 75)  # PASS
+        self.assertGreater(bound.honest_share, 0.65)
 
     def test_shares_sum_to_one(self):
         r = run_scenario("gauntlet", "robust", epochs=100)
@@ -113,9 +119,37 @@ class TestGauntlet(unittest.TestCase):
         bad_w = canary([mismatched] + subs[1:])[honest.miner.uid]
         self.assertLess(bad_w, own_w)
 
+    def test_canary_alone_fails_stripper(self):
+        # Strippers echo their own canary, so canary checks add nothing
+        # over commit-reveal: labels can be stripped.
+        cr = run_scenario("stripper", "commit_reveal", epochs=200)
+        canary = run_scenario("stripper", "canary", epochs=200)
+        self.assertGreater(canary.share_by_archetype["stripper"], 0.25)
+        self.assertLess(canary.score, 75)
+        self.assertAlmostEqual(canary.score, cr.score, delta=5)
+
+    def test_task_binding_catches_stripper(self):
+        canary = run_scenario("stripper", "canary", epochs=200)
+        bound = run_scenario("stripper", "task_bound", epochs=200)
+        self.assertGreater(bound.score, canary.score)
+        self.assertLess(bound.share_by_archetype["stripper"],
+                        canary.share_by_archetype["stripper"] / 3)
+        self.assertGreater(bound.honest_share, 0.9)
+
+    def test_variant_mismatch_discounted(self):
+        from dataclasses import replace
+
+        from validator_gauntlet.mechanisms import task_bound
+        subs = epoch_submissions("stripper", 0, 42)
+        honest = subs[0]
+        wrong_variant = replace(honest, variant_owner=999)
+        own_w = task_bound(subs)[honest.miner.uid]
+        bad_w = task_bound([wrong_variant] + subs[1:])[honest.miner.uid]
+        self.assertLess(bad_w, own_w)
+
     def test_reports_render(self):
         results = run_all(epochs=20)
-        self.assertEqual(len(results), 28)
+        self.assertEqual(len(results), 40)  # 8 scenarios x 5 mechanisms
         self.assertIn("Validator Gauntlet", render_markdown(results))
         self.assertIn('"scenario"', render_json(results))
         html = render_html(results)

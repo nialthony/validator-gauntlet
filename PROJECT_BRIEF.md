@@ -8,13 +8,16 @@
 
 Validator Gauntlet stress-tests a Bittensor subnet's incentive mechanism
 before launch. It simulates the miners every subnet owner fears — copycats,
-Sybil clusters, poisoned answers, stale replay, fast freeloaders — against
+Sybil clusters, poisoned answers, stale replay, fast freeloaders,
+pre-reveal insiders, canary-strippers — against
 a scoring mechanism over hundreds of seeded epochs, and reports one number
 judges and owners can act on: how much reward honest miners actually keep.
-A naive consensus mechanism keeps only 31.5% for honest miners under the
-full gauntlet; robust gold-task scoring keeps 63.9%; adding commit-reveal
-provenance keeps 72.5% and flips the verdict from WARN to PASS — and the
-tool shows exactly which attack still leaks, and why.
+Under the full gauntlet a naive consensus mechanism keeps only 27.3% for
+honest miners; robust gold-task scoring 45.1%; commit-reveal provenance
+49.3%; payload canaries 50.0% — all FAIL once canary-strippers join the
+attack. Only binding the personalization into each miner's task variant
+passes (77.9 PASS, honest miners keep 70.1%) — and the tool shows exactly
+which attack still leaks, and why.
 
 ## Why this builder, why this tool
 
@@ -46,12 +49,13 @@ one Python function, so an owner tests their real mechanism, not a toy.
 
 ## MVP (already built and verified)
 
-- 7 seeded attack scenarios, 4 reference mechanisms, 200-epoch runs
+- 8 seeded attack scenarios, 5 reference mechanisms, 200-epoch runs
 - CLI: `run` (single matchup) and `compare` (full matrix + reports)
 - Markdown / JSON / single-file HTML reports (harvo design language:
   ice ground, cobalt commitment, coral only for failure)
-- 15 unit tests passing; zero dependencies beyond Python 3.10+ stdlib
-- Headline result: naive 23.8 FAIL vs robust 73.7 WARN vs commit-reveal 80.0 PASS
+- 18 unit tests passing; zero dependencies beyond Python 3.10+ stdlib
+- Headline result (full gauntlet): naive 19.8 FAIL vs canary 53.3 FAIL vs task-bound 77.9 PASS
+- Public repo live with green CI: github.com/nialthony/validator-gauntlet
 
 ## Honest limitations (say them before judges find them)
 
@@ -60,17 +64,20 @@ one Python function, so an owner tests their real mechanism, not a toy.
 - Gold-task quality assumes the validator *has* ground truth. For subnets
   without it, Gauntlet still grades consensus mechanisms — and shows why
   they leak.
-- Commit-reveal solves the naive copycat (13.5% -> 2.3% leak) but not the
-  insider: a pre-reveal leak commits on time (59.5 WARN, insiders 38.8%).
-  Personalized task canaries close it (95.8 PASS, insiders 6.0%) — unless
-  the attacker learns to strip/rewrite the canary, which is roadmap item 1.
+- Each defense has a named counter, modeled honestly: commit-reveal
+  solves the naive copycat (13.5% -> 2.3% leak) but not the pre-reveal
+  insider (59.5 WARN, insiders 38.8%); payload canaries close the insider
+  (95.8 PASS, 6.0%) but not the stripper who rewrites the canary (61.5
+  WARN, 38.8%); task-variant binding closes the stripper (95.8 PASS,
+  6.0%) — until a colluding source transforms answers into each buyer's
+  variant, which is roadmap item 1.
 - Commit windows punish slow-but-honest miners if the deadline is tight;
   the 15% late factor is a tunable fairness knob, not a law.
 
 ## 7-day plan to a submittable package (25–31 Dec), buffer to 18 Jan
 
-- Day 1: Confirm HackQuest registration; create public GitHub repo; push MVP.
-- Day 2: ~~Commit-reveal v2 + insider/canary v3~~ done early. Canary-stripper next.
+- Day 1: ~~Public GitHub repo + green CI~~ done. HackQuest registration still to confirm.
+- Day 2: ~~Commit-reveal v2, insider/canary v3, stripper/task-binding v4~~ done early.
 - Day 3: YAML mechanism config + `--fail-under` CI gate exit code.
 - Day 4: Metagraph snapshot import: replay a real subnet's weights.
 - Day 5: HTML report polish, screenshots, README demo GIF/terminal cast.
@@ -81,14 +88,18 @@ one Python function, so an owner tests their real mechanism, not a toy.
 ## Demo script (3 minutes)
 
 1. (0:00) "Your subnet pays miners for agreeing with each other. Watch what
-   that buys." Run `compare` live; naive gauntlet row: 26.0 FAIL, honest
-   miners keep 31.9%.
-2. (1:00) Open the HTML report. Sybil row: 6 hotkeys, one answer, honest
-   share collapses to 24.5% under naive scoring.
-3. (1:45) Switch to robust: honest keep 63.9%, still WARN — copycats leak
-   13.5% because quality can't prove who did the work. Then commit-reveal:
-   80.0 PASS, copycat leak 2.3%. "Provenance, not quality, exposes copying."
-4. (2:30) Show the plugin: ten lines to test your own mechanism. Close:
+   that buys." Run `compare` live; naive gauntlet row: 19.8 FAIL, honest
+   miners keep 27.3%.
+2. (0:45) The ladder: robust gold tasks, then commit-reveal — copycat leak
+   collapses 13.5% -> 2.3%. "Provenance, not quality, exposes copying."
+3. (1:30) The insider leaks pre-reveal and commits on time; canaries catch
+   the echo (95.8 PASS). Then the stripper rewrites the canary and walks
+   through (61.5 WARN). "Labels can be stripped."
+4. (2:15) Bind the canary into the task variant: stripper flips to 95.8
+   PASS, and task binding is the only mechanism that passes the full
+   gauntlet (77.9 PASS). "Timing proves when. Canaries prove whose.
+   Binding proves the work."
+5. (2:45) Show the plugin: ten lines to test your own mechanism. Close:
    "Attack your subnet before miners do. Keep the honest paid."
 
 ## Go-to-market
@@ -102,8 +113,8 @@ validators check before staking.
 ## Submission checklist
 
 - [ ] HackQuest registration + Track 2 selection confirmed
-- [ ] Public GitHub repo, README quickstart verified from a clean clone
-- [ ] Disclosure statement (new code; design-language inspiration only)
+- [x] Public GitHub repo, README quickstart verified from a clean clone, CI green
+- [x] Disclosure statement (new code; design-language inspiration only)
 - [ ] Demo video (script above) + live report link
-- [ ] Pitch deck / GTM summary
+- [ ] Pitch deck / GTM summary (v0.3 deck done; update to v0.4 numbers)
 - [ ] Submit by 18 Jan 2027, one day before the deadline

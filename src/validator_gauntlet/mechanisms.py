@@ -97,11 +97,35 @@ def canary(subs: list[Submission]) -> dict[int, float]:
     return _normalize(raw)
 
 
+VARIANT_MISMATCH_FACTOR = 0.1
+
+
+def task_bound(subs: list[Submission]) -> dict[int, float]:
+    """Canaries bound into the task itself, not pasted on the payload.
+
+    A canary echoed in the payload is a label, and labels can be stripped:
+    an insider who learns the trick rewrites the canary and passes. So bind
+    the personalization into the work — each miner gets its own task
+    variant (its own parameters, seed, or slice), and the validator checks
+    the answer solves THAT variant. A leaked answer solves the source
+    miner's variant; stripping the label does not change whose work it is.
+    Variant mismatch pays 10%.
+    """
+    base = canary(subs)
+    raw = {
+        s.miner.uid: base[s.miner.uid] * (
+            1.0 if s.variant_owner in (-1, s.miner.uid) else VARIANT_MISMATCH_FACTOR)
+        for s in subs
+    }
+    return _normalize(raw)
+
+
 MECHANISMS = {
     "naive": naive_consensus,
     "robust": robust_gold,
     "commit_reveal": commit_reveal,
     "canary": canary,
+    "task_bound": task_bound,
 }
 
 MECHANISM_DESCRIPTIONS = {
@@ -109,4 +133,5 @@ MECHANISM_DESCRIPTIONS = {
     "robust": "Hidden gold-task quality, duplicate-cluster reward split, freshness decay",
     "commit_reveal": "Robust scoring x commit-reveal provenance (late/forged commitments unpaid)",
     "canary": "Commit-reveal + personalized task canaries (leaked payloads echo the source)",
+    "task_bound": "Canary bound into a per-miner task variant (stripped labels still solve the wrong variant)",
 }

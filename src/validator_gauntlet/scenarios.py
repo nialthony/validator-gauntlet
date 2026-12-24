@@ -44,6 +44,9 @@ def _population(scenario: str) -> list[Miner]:
     if scenario == "insider":
         for i in range(3):
             add(f"insider-{i}", "insider", 0.30)
+    if scenario in ("stripper", "gauntlet"):
+        for i in range(3):
+            add(f"stripper-{i}", "stripper", 0.30)
     if scenario in ("freeloader", "gauntlet"):
         for i in range(3):
             add(f"random-{i}", "random", 0.05)
@@ -51,13 +54,14 @@ def _population(scenario: str) -> list[Miner]:
 
 
 
-def _sub(rng, miner, answer, fingerprint, latency, age, quality, commit_tick, canary_owner=None):
+def _sub(rng, miner, answer, fingerprint, latency, age, quality, commit_tick, canary_owner=None, variant_owner=None):
     salt = f"salt-{miner.name}-{rng.random():.6f}"
     return Submission(
         miner, answer, fingerprint, latency, age, quality,
         commitment=make_commitment(miner.name, answer, salt),
         salt=salt, commit_tick=commit_tick,
         canary_owner=miner.uid if canary_owner is None else canary_owner,
+        variant_owner=miner.uid if variant_owner is None else variant_owner,
     )
 
 def epoch_submissions(scenario: str, epoch: int, seed: int) -> list[Submission]:
@@ -83,7 +87,8 @@ def epoch_submissions(scenario: str, epoch: int, seed: int) -> list[Submission]:
             answer = source + rng.gauss(0, 0.01)
             subs.append(_sub(rng, m, answer, _fp(f"copy:{epoch}:{source:.3f}"),
                              rng.uniform(40, 90), 0, _quality(answer, truth),
-                             commit_tick=rng.randint(12, 15), canary_owner=min(honest_answers)))
+                             commit_tick=rng.randint(12, 15), canary_owner=min(honest_answers),
+                             variant_owner=min(honest_answers)))
         elif m.archetype == "insider":
             # Leaked the best honest answer BEFORE reveal, so it commits
             # on time and commit-reveal alone cannot catch it. But the
@@ -93,7 +98,18 @@ def epoch_submissions(scenario: str, epoch: int, seed: int) -> list[Submission]:
             subs.append(_sub(rng, m, answer, _fp(f"insider:{epoch}:{m.name}"),
                              rng.uniform(60, 120), 0, _quality(answer, truth),
                              commit_tick=rng.randint(7, 9),
-                             canary_owner=source_uid))
+                             canary_owner=source_uid, variant_owner=source_uid))
+        elif m.archetype == "stripper":
+            # Insider who learned the canary trick: strips the source
+            # canary from the leaked payload and echoes its OWN canary,
+            # so canary checks pass. But the answer still solves the
+            # SOURCE miner's personalized task variant, not its own.
+            source_uid = min(honest_answers)
+            answer = honest_answers[source_uid] + rng.gauss(0, 0.01)
+            subs.append(_sub(rng, m, answer, _fp(f"stripper:{epoch}:{m.name}"),
+                             rng.uniform(60, 120), 0, _quality(answer, truth),
+                             commit_tick=rng.randint(7, 9),
+                             canary_owner=m.uid, variant_owner=source_uid))
         elif m.archetype == "sybil":
             # One mediocre answer replayed across many hotkeys.
             answer = truth + 0.35 + rng.gauss(0, 0.005)
@@ -126,5 +142,6 @@ SCENARIOS: dict[str, str] = {
     "stale": "3 miners replay old work instead of doing fresh work",
     "freeloader": "3 miners submit fast random answers",
     "insider": "3 miners get the best honest answer leaked pre-reveal and commit on time",
+    "stripper": "3 insiders strip the source canary and echo their own, defeating canary checks",
     "gauntlet": "All attacks at once against 5 honest miners",
 }
