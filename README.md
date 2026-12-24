@@ -1,6 +1,19 @@
-# Validator Gauntlet
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/wordmark-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/wordmark-light.png">
+    <img alt="Validator Gauntlet — Attack your subnet before miners do. Keep the honest paid." src="assets/brand/wordmark-light.png" width="640">
+  </picture>
+</p>
 
-**Attack your subnet before miners do. Keep the honest paid.**
+<p align="center">
+  <a href="https://github.com/nialthony/validator-gauntlet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/nialthony/validator-gauntlet/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-10B981">
+  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-zero-10B981">
+  <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-10B981">
+</p>
+
+# Validator Gauntlet
 
 Validator Gauntlet is an adversarial stress tester for Bittensor subnet
 incentive mechanisms. It simulates gaming miners — copycats, Sybil clusters,
