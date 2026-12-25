@@ -147,9 +147,27 @@ class TestGauntlet(unittest.TestCase):
         bad_w = task_bound([wrong_variant] + subs[1:])[honest.miner.uid]
         self.assertLess(bad_w, own_w)
 
+    def test_task_binding_alone_fails_colluder(self):
+        # A colluding source transforms the answer into each buyer's
+        # variant: canary and variant checks both pass, so task binding
+        # adds nothing over commit-reveal.
+        cr = run_scenario("colluder", "commit_reveal", epochs=200)
+        bound = run_scenario("colluder", "task_bound", epochs=200)
+        self.assertGreater(bound.share_by_archetype["colluder"], 0.25)
+        self.assertLess(bound.score, 75)
+        self.assertAlmostEqual(bound.score, cr.score, delta=5)
+
+    def test_correlation_catches_colluder(self):
+        bound = run_scenario("colluder", "task_bound", epochs=200)
+        corr = run_scenario("colluder", "correlation", epochs=200)
+        self.assertGreater(corr.score, bound.score)
+        self.assertLess(corr.share_by_archetype["colluder"],
+                        bound.share_by_archetype["colluder"] / 2)
+        self.assertGreater(corr.honest_share, 0.75)
+
     def test_reports_render(self):
         results = run_all(epochs=20)
-        self.assertEqual(len(results), 40)  # 8 scenarios x 5 mechanisms
+        self.assertEqual(len(results), 54)  # 9 scenarios x 6 mechanisms
         self.assertIn("Validator Gauntlet", render_markdown(results))
         self.assertIn('"scenario"', render_json(results))
         html = render_html(results)

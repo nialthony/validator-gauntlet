@@ -69,8 +69,11 @@ one Python function, so an owner tests their real mechanism, not a toy.
   insider (59.5 WARN, insiders 38.8%); payload canaries close the insider
   (95.8 PASS, 6.0%) but not the stripper who rewrites the canary (61.5
   WARN, 38.8%); task-variant binding closes the stripper (95.8 PASS,
-  6.0%) — until a colluding source transforms answers into each buyer's
-  variant, which is roadmap item 1.
+  6.0%); a colluding source transforming answers into each buyer's
+  variant defeats binding (62.4 WARN, buyers 38.8%) until correlation
+  cluster-splitting closes it (87.2 PASS, buyers 18.0%) at a small
+  honest-agreement cost (gauntlet 76.0 vs 77.9). Next attacker: a
+  noise-injecting source that decorrelates transformed answers.
 - Commit windows punish slow-but-honest miners if the deadline is tight;
   the 15% late factor is a tunable fairness knob, not a law.
 

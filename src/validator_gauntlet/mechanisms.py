@@ -120,12 +120,47 @@ def task_bound(subs: list[Submission]) -> dict[int, float]:
     return _normalize(raw)
 
 
+CORRELATION_EPSILON = 0.01
+
+
+def correlation(subs: list[Submission]) -> dict[int, float]:
+    """Task binding + correlated-work cluster split.
+
+    A colluding source can transform one answer into every buyer's task
+    variant, so canary and variant checks both pass. What it cannot hide
+    is that every buyer submits the SAME work: their answers cluster far
+    tighter than independent miners solving the same task ever do.
+    Submissions within CORRELATION_EPSILON of each other form one cluster
+    and split one reward, exactly like duplicate fingerprints.
+    """
+    base = task_bound(subs)
+    parent = {s.miner.uid: s.miner.uid for s in subs}
+
+    def find(uid: int) -> int:
+        while parent[uid] != uid:
+            parent[uid] = parent[parent[uid]]
+            uid = parent[uid]
+        return uid
+
+    for i, a in enumerate(subs):
+        for b in subs[i + 1:]:
+            if abs(a.answer - b.answer) <= CORRELATION_EPSILON:
+                parent[find(a.miner.uid)] = find(b.miner.uid)
+    cluster_size = Counter(find(s.miner.uid) for s in subs)
+    raw = {
+        s.miner.uid: base[s.miner.uid] / cluster_size[find(s.miner.uid)]
+        for s in subs
+    }
+    return _normalize(raw)
+
+
 MECHANISMS = {
     "naive": naive_consensus,
     "robust": robust_gold,
     "commit_reveal": commit_reveal,
     "canary": canary,
     "task_bound": task_bound,
+    "correlation": correlation,
 }
 
 MECHANISM_DESCRIPTIONS = {
@@ -134,4 +169,5 @@ MECHANISM_DESCRIPTIONS = {
     "commit_reveal": "Robust scoring x commit-reveal provenance (late/forged commitments unpaid)",
     "canary": "Commit-reveal + personalized task canaries (leaked payloads echo the source)",
     "task_bound": "Canary bound into a per-miner task variant (stripped labels still solve the wrong variant)",
+    "correlation": "Task binding + correlated-work cluster split (transformed copies still cluster)",
 }

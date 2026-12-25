@@ -18,8 +18,8 @@ numbers.
 
 ```mermaid
 flowchart LR
-    S["Scenarios<br/>8 attacks"] --> E["Engine<br/>seeded epochs"]
-    E --> M["Mechanisms<br/>5 reference defenses"]
+    S["Scenarios<br/>9 attacks"] --> E["Engine<br/>seeded epochs"]
+    E --> M["Mechanisms<br/>6 reference defenses"]
     M --> R["Reports<br/>MD · JSON · HTML"]
     P["Your mechanism<br/>one Python function"] -. plugin .-> M
 ```
@@ -34,7 +34,7 @@ flowchart LR
 | `report.py` | Renders results as Markdown, JSON, and a single-file HTML report. |
 | `cli.py` | `run` a single matchup or `compare` every attack against every mechanism. |
 
-Total: ~630 lines of Python, 18 unit tests, CI on Python 3.10–3.13.
+Total: ~630 lines of Python, 20 unit tests, CI on Python 3.10–3.13.
 
 ## Scoring
 
@@ -57,9 +57,10 @@ score = 70% × honest reward share + 30% × honest top-rank rate
 | freeloader | Fast random answers farming speed bonuses. |
 | insider | Best honest answer leaks *before* reveal; insiders commit on time. |
 | stripper | Insider strips the source canary and echoes its own. |
+| colluder | Colluding source transforms the answer into each buyer's variant. |
 | gauntlet | All attacks at once. |
 
-## Reference mechanisms (the four acts)
+## Reference mechanisms (the five acts)
 
 1. **Naive consensus** — closeness to median + speed bonus. What most
    first-draft subnets ship. Full gauntlet: **19.8 FAIL**, honest keep 27.3%.
@@ -80,7 +81,16 @@ score = 70% × honest reward share + 30% × honest top-rank rate
    **95.8 PASS**; the only mechanism that passes the full gauntlet:
    **77.9 PASS**, honest keep 70.1%.
 
+6. **Correlation** — a colluding source transforming answers into each
+   buyer's variant passes every provenance check (task-bound: 62.4 WARN,
+   buyers take 38.8%). But every buyer submits the same work, so their
+   answers cluster tighter than independent work does; splitting one
+   reward across the cluster flips colluder to **87.2 PASS** (honest
+   82.0%). Tradeoff, priced honestly: correlation costs a little on the
+   full gauntlet (76.0 vs task-bound's 77.9).
+
 > Timing proves when. Canaries prove whose. Binding proves the work.
+> Work can be transformed. Correlation can't hide.
 
 ## Plugin point
 
@@ -123,6 +133,7 @@ python3 -m unittest discover -s tests -v
 - The robust mechanism assumes the validator holds hidden gold truth.
 - A too-tight commit window can punish slow honest miners; the 15% late
   factor is a fairness knob, not a law.
-- Task binding does not yet stop a colluding source that transforms answers
-  into each buyer's variant. That attacker is roadmap item #1, followed by
-  metagraph snapshot replay, YAML mechanism config, and a CI score gate.
+- Correlation splitting can punish honest miners who genuinely agree;
+  the epsilon is a fairness knob. A source adding independent-looking
+  noise per buyer is the next attacker, followed by metagraph snapshot
+  replay, YAML mechanism config, and a CI score gate.
