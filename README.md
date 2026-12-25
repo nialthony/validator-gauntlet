@@ -155,7 +155,11 @@ src/validator_gauntlet/
 tests/           18 unit tests (determinism, weight sums, robust > naive, reports)
 examples/report/ sample report from the table above
 PROJECT_BRIEF.md hackathon brief: problem, differentiation, roadmap, demo script
+docs/ARCHITECTURE.md technical documentation + architecture diagram
 ```
+
+Full technical documentation, including the architecture diagram, scoring
+formula, and deployment guide: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Disclosure
 
