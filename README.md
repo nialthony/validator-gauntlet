@@ -162,6 +162,11 @@ validator-gauntlet run --scenario gauntlet --mechanism task_bound --fail-under 7
 mismatch, and correlation epsilon are deliberate tradeoffs; set them in
 JSON (see `examples/gauntlet.config.example.json`) and pass `--config`.
 
+We ran this auditor on a live subnet (SN51 lium.io, block ~9,797,420):
+one miner holds ~85% of miner incentive, HHI 0.70. Concentration is a
+signal, not a verdict — the case study explains how to read it:
+[docs/SNAPSHOT_CASE_STUDY.md](docs/SNAPSHOT_CASE_STUDY.md).
+
 Install it like any Python tool: `pip install .` gives you the
 `validator-gauntlet` command. Zero runtime dependencies.
 
