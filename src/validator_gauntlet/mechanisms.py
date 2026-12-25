@@ -154,6 +154,65 @@ def correlation(subs: list[Submission]) -> dict[int, float]:
     return _normalize(raw)
 
 
+TRACKER_MIN_EPOCHS = 12
+TRACKER_CORRELATION = 0.9
+
+
+class _ResidualTracker:
+    """Cross-epoch residual correlation: the decorrelation frontier.
+
+    A noise-injecting source breaks within-epoch answer clustering, but
+    every buyer still tracks the SOURCE miner's residual (answer minus
+    epoch median) epoch after epoch. Independent miners' residuals are
+    uncorrelated; buyers' residuals correlate with the source. After a
+    warm-up window, miners whose residual series correlate above the
+    threshold split one reward. Stateful by design — validators see
+    history, and so does this defense. reset() runs per scenario.
+    """
+
+    def __init__(self) -> None:
+        self.history: dict[int, list[float]] = {}
+
+    def reset(self) -> None:
+        self.history = {}
+
+    def __call__(self, subs: list[Submission]) -> dict[int, float]:
+        base = correlation(subs)
+        median = statistics.median(s.answer for s in subs)
+        for s in subs:
+            self.history.setdefault(s.miner.uid, []).append(s.answer - median)
+        epochs_seen = min((len(v) for v in self.history.values()), default=0)
+        if epochs_seen < TRACKER_MIN_EPOCHS:
+            return base
+        parent = {s.miner.uid: s.miner.uid for s in subs}
+
+        def find(uid: int) -> int:
+            while parent[uid] != uid:
+                parent[uid] = parent[parent[uid]]
+                uid = parent[uid]
+            return uid
+
+        def pearson(a: list[float], b: list[float]) -> float:
+            n = min(len(a), len(b))
+            a, b = a[-n:], b[-n:]
+            ma, mb = statistics.fmean(a), statistics.fmean(b)
+            num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+            den = (sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)) ** 0.5
+            return num / den if den > 0 else 0.0
+
+        uids = [s.miner.uid for s in subs]
+        for i, uid_a in enumerate(uids):
+            for uid_b in uids[i + 1:]:
+                if pearson(self.history[uid_a], self.history[uid_b]) > TRACKER_CORRELATION:
+                    parent[find(uid_a)] = find(uid_b)
+        cluster_size = Counter(find(uid) for uid in uids)
+        raw = {uid: base[uid] / cluster_size[find(uid)] for uid in uids}
+        return _normalize(raw)
+
+
+tracker = _ResidualTracker()
+
+
 MECHANISMS = {
     "naive": naive_consensus,
     "robust": robust_gold,
@@ -161,6 +220,7 @@ MECHANISMS = {
     "canary": canary,
     "task_bound": task_bound,
     "correlation": correlation,
+    "tracker": tracker,
 }
 
 MECHANISM_DESCRIPTIONS = {
@@ -170,4 +230,5 @@ MECHANISM_DESCRIPTIONS = {
     "canary": "Commit-reveal + personalized task canaries (leaked payloads echo the source)",
     "task_bound": "Canary bound into a per-miner task variant (stripped labels still solve the wrong variant)",
     "correlation": "Task binding + correlated-work cluster split (transformed copies still cluster)",
+    "tracker": "Correlation + cross-epoch residual tracking (decorrelated buyers still track the source)",
 }

@@ -46,7 +46,8 @@ validator-gauntlet run --scenario colluder --mechanism correlation
 validator-gauntlet snapshot --file examples/snapshot.sn51-lium.json
 validator-gauntlet init                        # scaffold your own mechanism + config
 validator-gauntlet badge                       # SVG score badge for your README
-python3 -m unittest discover -s tests -v       # 27 tests
+validator-gauntlet leaderboard                 # rank all mechanisms
+python3 -m unittest discover -s tests -v       # 29 tests
 ```
 
 Interactive runs open with the Armored Tau Shield banner and color-coded
@@ -121,6 +122,26 @@ miners sometimes, so on the full gauntlet it scores 76.0 PASS against
 task binding's 77.9 — a specialist defense, priced honestly.
 Work can be transformed. Correlation can't hide.
 
+Act six is the open frontier, and we ship it unsolved on purpose: a
+noise-injecting source decorrelates each buyer's answer enough to break
+clustering (correlation only 61.3 WARN, buyers still take 36.8%). A
+cross-epoch residual tracker — buyers still track the source miner's
+residual over time — cannot separate them from honest miners who
+genuinely agree without punishing the honest (gauntlet 77.1 at the safe
+threshold, noise still 61.3). The leaderboard command ranks every
+mechanism so the tradeoff stays visible:
+
+```
+mechanism      gauntlet  average  worst scenario
+task_bound         77.9     87.2  noise 59.6
+tracker            77.1     90.8  noise 61.3
+correlation        76.0     90.2  noise 61.3
+canary             53.3     81.0  gauntlet 53.3
+commit_reveal      52.8     77.1  gauntlet 52.8
+robust             46.3     73.8  gauntlet 46.3
+naive              19.8     51.6  sybil 17.1
+```
+
 ## The six reference mechanisms
 
 - **naive** — closeness to median consensus + speed bonus. The common
@@ -137,6 +158,8 @@ Work can be transformed. Correlation can't hide.
 - **correlation** — task binding plus correlated-work cluster split:
   answers clustering tighter than independent work split one reward.
   Catches colluding sources that transform answers per buyer.
+- **tracker** — correlation plus cross-epoch residual tracking: buyers
+  who decorrelate still track the source miner's residual over time.
 
 ## Use it on your subnet
 
@@ -197,6 +220,7 @@ def my_mechanism(subs):
 - **insider** — 3 miners get the best honest answer leaked pre-reveal and commit on time
 - **stripper** — 3 insiders strip the source canary and echo their own
 - **colluder** — 3 buyers get the best answer transformed into their own task variant
+- **noise** — 3 buyers get decorrelated transformed answers (open frontier)
 - **gauntlet** — all of the above at once against 5 honest miners
 
 ## Project structure
@@ -210,7 +234,7 @@ src/validator_gauntlet/
   engine.py      run scenarios, compute honest/attacker shares and score
   report.py      Markdown / JSON / single-file HTML reports
   cli.py         `run` and `compare` commands
-tests/           27 unit tests (determinism, weight sums, robust > naive, reports)
+tests/           29 unit tests (determinism, weight sums, robust > naive, reports)
 examples/report/ sample report from the table above
 PROJECT_BRIEF.md hackathon brief: problem, differentiation, roadmap, demo script
 docs/ARCHITECTURE.md technical documentation + architecture diagram

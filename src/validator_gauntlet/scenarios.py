@@ -50,6 +50,9 @@ def _population(scenario: str) -> list[Miner]:
     if scenario == "colluder":
         for i in range(3):
             add(f"colluder-{i}", "colluder", 0.30)
+    if scenario == "noise":
+        for i in range(3):
+            add(f"noise-{i}", "noise", 0.30)
     if scenario in ("freeloader", "gauntlet"):
         for i in range(3):
             add(f"random-{i}", "random", 0.05)
@@ -125,6 +128,16 @@ def epoch_submissions(scenario: str, epoch: int, seed: int) -> list[Submission]:
                              rng.uniform(60, 120), 0, _quality(answer, truth),
                              commit_tick=rng.randint(7, 9),
                              canary_owner=m.uid, variant_owner=m.uid))
+        elif m.archetype == "noise":
+            # Colluding source that decorrelates: each buyer answer gets
+            # independent noise large enough to break answer clustering,
+            # at a small quality cost. Correlation defense's frontier.
+            source_uid = min(honest_answers)
+            answer = honest_answers[source_uid] + rng.gauss(0, 0.04)
+            subs.append(_sub(rng, m, answer, _fp(f"noise:{epoch}:{m.name}"),
+                             rng.uniform(60, 120), 0, _quality(answer, truth),
+                             commit_tick=rng.randint(7, 9),
+                             canary_owner=m.uid, variant_owner=m.uid))
         elif m.archetype == "sybil":
             # One mediocre answer replayed across many hotkeys.
             answer = truth + 0.35 + rng.gauss(0, 0.005)
@@ -159,5 +172,6 @@ SCENARIOS: dict[str, str] = {
     "insider": "3 miners get the best honest answer leaked pre-reveal and commit on time",
     "stripper": "3 insiders strip the source canary and echo their own, defeating canary checks",
     "colluder": "3 buyers get the best answer transformed into their own task variant by a colluding source",
+    "noise": "3 buyers get decorrelated transformed answers that break answer clustering",
     "gauntlet": "All attacks at once against 5 honest miners",
 }

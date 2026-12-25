@@ -51,6 +51,11 @@ def main(argv: list[str] | None = None) -> int:
     init.add_argument("--out-dir", default=".")
     init.add_argument("--force", action="store_true", help="overwrite existing files")
 
+    board = sub.add_parser("leaderboard", help="rank mechanisms across every scenario")
+    board.add_argument("--epochs", type=int, default=200)
+    board.add_argument("--seed", type=int, default=42)
+    board.add_argument("--config", help="JSON file tuning defense parameters")
+
     badge = sub.add_parser("badge", help="write an SVG score badge for your README")
     badge.add_argument("--mechanism", choices=sorted(MECHANISMS), default="task_bound")
     badge.add_argument("--epochs", type=int, default=200)
@@ -116,6 +121,22 @@ def main(argv: list[str] | None = None) -> int:
         if args.fail_under is not None and r.score < args.fail_under:
             print(f"FAIL: score {r.score:.1f} is under the {args.fail_under:.1f} gate")
             return 2
+        return 0
+
+    if args.command == "leaderboard":
+        results = run_all(epochs=args.epochs, seed=args.seed)
+        by_mech: dict[str, list] = {}
+        for r in results:
+            by_mech.setdefault(r.mechanism, []).append(r)
+        rows = []
+        for mech, rs in by_mech.items():
+            gauntlet = next(r for r in rs if r.scenario == "gauntlet")
+            avg = sum(r.score for r in rs) / len(rs)
+            worst = min(rs, key=lambda r: r.score)
+            rows.append((gauntlet.score, avg, mech, worst))
+        print(f"{'mechanism':<14} {'gauntlet':>8} {'average':>8}  worst scenario")
+        for g, avg, mech, worst in sorted(rows, reverse=True):
+            print(f"{mech:<14} {g:8.1f} {avg:8.1f}  {worst.scenario} {worst.score:.1f}")
         return 0
 
     results = run_all(epochs=args.epochs, seed=args.seed)

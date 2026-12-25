@@ -90,6 +90,21 @@
     }
   },
   {
+    "scenario": "copycat",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.9998,
+    "attacker_share": 0.0002,
+    "attacker_top1_rate": 0.0,
+    "honest_top1_rate": 1.0,
+    "score": 100.0,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "copycat": 0.0002,
+      "honest": 0.9998
+    }
+  },
+  {
     "scenario": "sybil",
     "mechanism": "naive",
     "epochs": 200,
@@ -167,6 +182,21 @@
   {
     "scenario": "sybil",
     "mechanism": "correlation",
+    "epochs": 200,
+    "honest_share": 0.9781,
+    "attacker_share": 0.0219,
+    "attacker_top1_rate": 0.0,
+    "honest_top1_rate": 1.0,
+    "score": 98.5,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "honest": 0.9781,
+      "sybil": 0.0219
+    }
+  },
+  {
+    "scenario": "sybil",
+    "mechanism": "tracker",
     "epochs": 200,
     "honest_share": 0.9781,
     "attacker_share": 0.0219,
@@ -270,6 +300,21 @@
     }
   },
   {
+    "scenario": "poison",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.9484,
+    "attacker_share": 0.0516,
+    "attacker_top1_rate": 0.005,
+    "honest_top1_rate": 0.995,
+    "score": 96.2,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "honest": 0.9484,
+      "poison": 0.0516
+    }
+  },
+  {
     "scenario": "stale",
     "mechanism": "naive",
     "epochs": 200,
@@ -360,6 +405,21 @@
     }
   },
   {
+    "scenario": "stale",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.999,
+    "attacker_share": 0.001,
+    "attacker_top1_rate": 0.0,
+    "honest_top1_rate": 1.0,
+    "score": 99.9,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "honest": 0.999,
+      "stale": 0.001
+    }
+  },
+  {
     "scenario": "freeloader",
     "mechanism": "naive",
     "epochs": 200,
@@ -437,6 +497,21 @@
   {
     "scenario": "freeloader",
     "mechanism": "correlation",
+    "epochs": 200,
+    "honest_share": 0.8711,
+    "attacker_share": 0.1289,
+    "attacker_top1_rate": 0.015,
+    "honest_top1_rate": 0.985,
+    "score": 90.5,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "honest": 0.8711,
+      "random": 0.1289
+    }
+  },
+  {
+    "scenario": "freeloader",
+    "mechanism": "tracker",
     "epochs": 200,
     "honest_share": 0.8711,
     "attacker_share": 0.1289,
@@ -540,6 +615,21 @@
     }
   },
   {
+    "scenario": "insider",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.9967,
+    "attacker_share": 0.0033,
+    "attacker_top1_rate": 0.0,
+    "honest_top1_rate": 1.0,
+    "score": 99.8,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "honest": 0.9967,
+      "insider": 0.0033
+    }
+  },
+  {
     "scenario": "stripper",
     "mechanism": "naive",
     "epochs": 200,
@@ -617,6 +707,21 @@
   {
     "scenario": "stripper",
     "mechanism": "correlation",
+    "epochs": 200,
+    "honest_share": 0.967,
+    "attacker_share": 0.033,
+    "attacker_top1_rate": 0.0,
+    "honest_top1_rate": 1.0,
+    "score": 97.7,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "honest": 0.967,
+      "stripper": 0.033
+    }
+  },
+  {
+    "scenario": "stripper",
+    "mechanism": "tracker",
     "epochs": 200,
     "honest_share": 0.967,
     "attacker_share": 0.033,
@@ -717,6 +822,126 @@
     "share_by_archetype": {
       "colluder": 0.1804,
       "honest": 0.8196
+    }
+  },
+  {
+    "scenario": "colluder",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.8199,
+    "attacker_share": 0.1801,
+    "attacker_top1_rate": 0.005,
+    "honest_top1_rate": 0.995,
+    "score": 87.2,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "colluder": 0.1801,
+      "honest": 0.8199
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "naive",
+    "epochs": 200,
+    "honest_share": 0.5833,
+    "attacker_share": 0.4167,
+    "attacker_top1_rate": 0.96,
+    "honest_top1_rate": 0.04,
+    "score": 42.0,
+    "verdict": "FAIL",
+    "share_by_archetype": {
+      "honest": 0.5833,
+      "noise": 0.4167
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "robust",
+    "epochs": 200,
+    "honest_share": 0.6164,
+    "attacker_share": 0.3836,
+    "attacker_top1_rate": 0.575,
+    "honest_top1_rate": 0.425,
+    "score": 55.9,
+    "verdict": "WARN",
+    "share_by_archetype": {
+      "honest": 0.6164,
+      "noise": 0.3836
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "commit_reveal",
+    "epochs": 200,
+    "honest_share": 0.6182,
+    "attacker_share": 0.3818,
+    "attacker_top1_rate": 0.455,
+    "honest_top1_rate": 0.545,
+    "score": 59.6,
+    "verdict": "WARN",
+    "share_by_archetype": {
+      "honest": 0.6182,
+      "noise": 0.3818
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "canary",
+    "epochs": 200,
+    "honest_share": 0.6182,
+    "attacker_share": 0.3818,
+    "attacker_top1_rate": 0.455,
+    "honest_top1_rate": 0.545,
+    "score": 59.6,
+    "verdict": "WARN",
+    "share_by_archetype": {
+      "honest": 0.6182,
+      "noise": 0.3818
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "task_bound",
+    "epochs": 200,
+    "honest_share": 0.6182,
+    "attacker_share": 0.3818,
+    "attacker_top1_rate": 0.455,
+    "honest_top1_rate": 0.545,
+    "score": 59.6,
+    "verdict": "WARN",
+    "share_by_archetype": {
+      "honest": 0.6182,
+      "noise": 0.3818
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "correlation",
+    "epochs": 200,
+    "honest_share": 0.6315,
+    "attacker_share": 0.3685,
+    "attacker_top1_rate": 0.43,
+    "honest_top1_rate": 0.57,
+    "score": 61.3,
+    "verdict": "WARN",
+    "share_by_archetype": {
+      "honest": 0.6315,
+      "noise": 0.3685
+    }
+  },
+  {
+    "scenario": "noise",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.6315,
+    "attacker_share": 0.3685,
+    "attacker_top1_rate": 0.43,
+    "honest_top1_rate": 0.57,
+    "score": 61.3,
+    "verdict": "WARN",
+    "share_by_archetype": {
+      "honest": 0.6315,
+      "noise": 0.3685
     }
   },
   {
@@ -837,6 +1062,26 @@
       "stale": 0.0027,
       "stripper": 0.0149,
       "sybil": 0.022
+    }
+  },
+  {
+    "scenario": "gauntlet",
+    "mechanism": "tracker",
+    "epochs": 200,
+    "honest_share": 0.7153,
+    "attacker_share": 0.2847,
+    "attacker_top1_rate": 0.1,
+    "honest_top1_rate": 0.9,
+    "score": 77.1,
+    "verdict": "PASS",
+    "share_by_archetype": {
+      "copycat": 0.0,
+      "honest": 0.7153,
+      "poison": 0.0514,
+      "random": 0.2266,
+      "stale": 0.0013,
+      "stripper": 0.0021,
+      "sybil": 0.0033
     }
   }
 ]

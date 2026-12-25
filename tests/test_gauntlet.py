@@ -259,9 +259,22 @@ class TestGauntlet(unittest.TestCase):
         data = json.loads(buf.getvalue())
         self.assertEqual(data["scenario"], "colluder")
 
+    def test_noise_source_is_the_open_frontier(self):
+        # Decorrelated buyers break clustering; correlation barely helps
+        # and the tracker cannot separate them from honest agreement
+        # without hurting honest miners. Documented, not hidden.
+        corr = run_scenario("noise", "correlation", epochs=200)
+        self.assertLess(corr.score, 75)
+        self.assertGreater(corr.share_by_archetype["noise"], 0.25)
+
+    def test_tracker_does_not_break_gauntlet(self):
+        bound = run_scenario("gauntlet", "task_bound", epochs=200)
+        track = run_scenario("gauntlet", "tracker", epochs=200)
+        self.assertGreater(track.score, bound.score - 5)
+
     def test_reports_render(self):
         results = run_all(epochs=20)
-        self.assertEqual(len(results), 54)  # 9 scenarios x 6 mechanisms
+        self.assertEqual(len(results), 70)  # 10 scenarios x 7 mechanisms
         self.assertIn("Validator Gauntlet", render_markdown(results))
         self.assertIn('"scenario"', render_json(results))
         html = render_html(results)

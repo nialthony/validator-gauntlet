@@ -43,6 +43,9 @@ def run_scenario(scenario: str, mechanism: str, epochs: int = 200, seed: int = 4
         raise ValueError("epochs must be >= 1")
 
     score_fn = MECHANISMS[mechanism]
+    reset = getattr(score_fn, "reset", None)
+    if callable(reset):
+        reset()
     share_by_archetype: dict[str, float] = {}
     attacker_top1 = 0
     honest_top1 = 0

@@ -72,7 +72,7 @@ def use_color(stream=None) -> bool:
 def banner(color: bool = True) -> str:
     logo = LOGO.strip("\n")
     title, tagline = BANNER_LINES
-    version = f"v{__version__} · 9 attacks x 6 mechanisms · zero dependencies"
+    version = f"v{__version__} · 10 attacks x 7 mechanisms · zero dependencies"
     if color:
         logo = f"{EMERALD}{logo}{RESET}"
         title = f"{BOLD}{title}{RESET}"
