@@ -134,6 +134,37 @@ Work can be transformed. Correlation can't hide.
   answers clustering tighter than independent work split one reward.
   Catches colluding sources that transform answers per buyer.
 
+## Use it on your subnet
+
+Three ways this stops being a demo and starts being your pre-launch gate:
+
+**1. Audit a real snapshot.** Export your metagraph (btcli, subtensor RPC,
+validator logs) to JSON — only `uid` and `emission` per miner are
+required; add `answer` and `fingerprint` if you have them — and audit it
+for the same signals the simulated attacks exploit: emission
+concentration (HHI/Gini/top shares), duplicate payload clusters, and
+answer clusters tighter than independent work produces.
+
+```bash
+validator-gauntlet snapshot --file examples/snapshot.example.json
+# ! duplicate payload cluster [4, 5]: identical work paid 2 times
+# ! correlated answer cluster [0, 2, 3]: colluding-source signal
+```
+
+**2. Gate your CI on the gauntlet.** Fail the build when a mechanism
+change drops the score, so incentive regressions cannot merge quietly.
+
+```bash
+validator-gauntlet run --scenario gauntlet --mechanism task_bound --fail-under 75
+```
+
+**3. Tune the fairness knobs without code.** Late-commit, canary/variant
+mismatch, and correlation epsilon are deliberate tradeoffs; set them in
+JSON (see `examples/gauntlet.config.example.json`) and pass `--config`.
+
+Install it like any Python tool: `pip install .` gives you the
+`validator-gauntlet` command. Zero runtime dependencies.
+
 ## Plug in your own mechanism
 
 A mechanism is one function: submissions in, weights out (non-negative,
@@ -170,7 +201,7 @@ src/validator_gauntlet/
   engine.py      run scenarios, compute honest/attacker shares and score
   report.py      Markdown / JSON / single-file HTML reports
   cli.py         `run` and `compare` commands
-tests/           20 unit tests (determinism, weight sums, robust > naive, reports)
+tests/           24 unit tests (determinism, weight sums, robust > naive, reports)
 examples/report/ sample report from the table above
 PROJECT_BRIEF.md hackathon brief: problem, differentiation, roadmap, demo script
 docs/ARCHITECTURE.md technical documentation + architecture diagram

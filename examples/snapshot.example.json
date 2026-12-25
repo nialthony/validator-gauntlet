@@ -1,0 +1,12 @@
+{
+  "netuid": 999,
+  "block": 1234567,
+  "miners": [
+    {"uid": 0, "hotkey": "5HonestA", "emission": 0.30, "answer": 0.431, "fingerprint": "a1"},
+    {"uid": 1, "hotkey": "5HonestB", "emission": 0.25, "answer": 0.512, "fingerprint": "b2"},
+    {"uid": 2, "hotkey": "5BuyerA", "emission": 0.15, "answer": 0.4305, "fingerprint": "c3"},
+    {"uid": 3, "hotkey": "5BuyerB", "emission": 0.15, "answer": 0.4312, "fingerprint": "d4"},
+    {"uid": 4, "hotkey": "5SybilA", "emission": 0.075, "answer": 0.90, "fingerprint": "same"},
+    {"uid": 5, "hotkey": "5SybilB", "emission": 0.075, "answer": 0.90, "fingerprint": "same"}
+  ]
+}

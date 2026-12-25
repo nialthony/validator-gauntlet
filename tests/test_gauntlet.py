@@ -165,6 +165,58 @@ class TestGauntlet(unittest.TestCase):
                         bound.share_by_archetype["colluder"] / 2)
         self.assertGreater(corr.honest_share, 0.75)
 
+    def test_snapshot_audit_detects_gaming_signals(self):
+        from validator_gauntlet.snapshot import audit_snapshot, load_snapshot
+        path = Path(__file__).resolve().parents[1] / "examples" / "snapshot.example.json"
+        audit = audit_snapshot(load_snapshot(path))
+        self.assertEqual(audit.miners, 6)
+        self.assertIn([4, 5], audit.duplicate_clusters)
+        self.assertIn([0, 2, 3], audit.correlated_clusters)
+        self.assertGreater(audit.top1_share, 0.25)
+        self.assertTrue(audit.warnings)
+
+    def test_snapshot_rejects_malformed(self):
+        import json
+        import tempfile
+
+        from validator_gauntlet.snapshot import load_snapshot
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"miners": [{"uid": 0}]}, f)
+            path = f.name
+        with self.assertRaises(ValueError):
+            load_snapshot(path)
+
+    def test_config_applies_and_rejects_typos(self):
+        import json
+        import tempfile
+
+        from validator_gauntlet import mechanisms
+        from validator_gauntlet.config import apply_config
+        original = mechanisms.CORRELATION_EPSILON
+        try:
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+                json.dump({"correlation_epsilon": 0.02}, f)
+                path = f.name
+            applied = apply_config(path)
+            self.assertEqual(applied, {"correlation_epsilon": 0.02})
+            self.assertEqual(mechanisms.CORRELATION_EPSILON, 0.02)
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+                json.dump({"corelation_epsilon": 0.02}, f)
+                bad = f.name
+            with self.assertRaises(ValueError):
+                apply_config(bad)
+        finally:
+            mechanisms.CORRELATION_EPSILON = original
+
+    def test_fail_under_gate_exit_code(self):
+        from validator_gauntlet.cli import main
+        self.assertEqual(
+            main(["run", "--scenario", "gauntlet", "--mechanism", "naive",
+                  "--epochs", "20", "--fail-under", "75"]), 2)
+        self.assertEqual(
+            main(["run", "--scenario", "gauntlet", "--mechanism", "task_bound",
+                  "--epochs", "20", "--fail-under", "50"]), 0)
+
     def test_reports_render(self):
         results = run_all(epochs=20)
         self.assertEqual(len(results), 54)  # 9 scenarios x 6 mechanisms

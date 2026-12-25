@@ -1,0 +1,6 @@
+{
+  "late_commit_factor": 0.15,
+  "canary_mismatch_factor": 0.1,
+  "variant_mismatch_factor": 0.1,
+  "correlation_epsilon": 0.01
+}
