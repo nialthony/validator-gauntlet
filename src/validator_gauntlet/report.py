@@ -61,18 +61,18 @@ def render_html(results: list[RunResult]) -> str:
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1636e8">
+<meta name="theme-color" content="#09090B">
 <title>Validator Gauntlet report</title>
 <style>
-:root{{--bg:#f1f4ff;--panel:#fff;--tint:#f4f6ff;--line:#dde3f7;--ink:#0a1033;
---muted:#4a5175;--cobalt:#1636e8;--cobalt-tint:#e3e9ff;--chip-pos:#1230c4;
---coral:#ff6b4a;--red:#c8321a;--red-bg:#ffe9e3;--red-ink:#a8260f;
---amber:#8a5a00;--amber-bg:#fff1d1;
---shadow:0 1px 2px rgba(10,16,51,.05),0 12px 32px -16px rgba(22,54,232,.28)}}
+:root{{--bg:#09090B;--panel:#18181B;--tint:#18181B;--line:#27272A;--ink:#FFFFFF;
+--muted:#D4D4D8;--cobalt:#10B981;--cobalt-tint:rgba(16,185,129,.14);--chip-pos:#10B981;
+--coral:#F87171;--red:#F87171;--red-bg:rgba(248,113,113,.12);--red-ink:#F87171;
+--amber:#FBBF24;--amber-bg:rgba(251,191,36,.12);
+--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -16px rgba(16,185,129,.25)}}
 *{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);
-font-family:"Schibsted Grotesk",system-ui,sans-serif;line-height:1.55}}
+font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.55}}
 main{{max-width:1080px;margin:0 auto;padding:20px}}
-.band{{background:var(--cobalt);color:#fff;border-radius:36px;padding:40px;margin:12px 0 24px}}
+.band{{background:var(--panel);border:1px solid var(--line);color:#fff;border-radius:36px;padding:40px;margin:12px 0 24px}}
 .band h1{{font-size:clamp(36px,5vw,60px);line-height:.98;letter-spacing:-.04em;margin:0 0 12px;font-weight:900}}
 .band p{{color:rgba(255,255,255,.86);font-size:19px;margin:0;max-width:640px}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:0 0 24px}}
@@ -101,10 +101,10 @@ re-run the command, get the same report.</p></section>
 <div class="note">{html.escape(best.mechanism)} vs {html.escape(best.scenario)}</div></div>
 <div class="card"><div class="label">Worst mechanism score</div>
 <div class="big loss">{worst.score:.1f}</div>
-<div class="note">{html.escape(worst.mechanism)} vs {html.escape(worst.scenario)} — coral means money leaking to attackers</div></div>
+<div class="note">{html.escape(worst.mechanism)} vs {html.escape(worst.scenario)} — red means money leaking to attackers</div></div>
 <div class="card"><div class="label">Attacks simulated</div>
 <div class="big">{len(SCENARIOS)}</div>
-<div class="note">copycat, Sybil, poison, stale, freeloader, and all at once</div></div>
+<div class="note">copycat, Sybil, poison, stale, freeloader, insider, stripper, colluder, and all at once</div></div>
 </section>
 <table><thead><tr><th>Scenario</th><th>Mechanism</th><th>Score</th><th>Verdict</th>
 <th>Honest share</th><th>Attacker share</th><th>Attacker #1</th></tr></thead>

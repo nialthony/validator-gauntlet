@@ -38,17 +38,21 @@ discovery to before launch, in one command.
 ```bash
 git clone https://github.com/nialthony/validator-gauntlet.git
 cd validator-gauntlet
+pip install .          # gives you the validator-gauntlet command
 
-# Run every attack against all six reference mechanisms, write reports
-PYTHONPATH=src python3 -m validator_gauntlet compare --epochs 200
-
-# Or a single matchup
-PYTHONPATH=src python3 -m validator_gauntlet run --scenario sybil --mechanism naive
-PYTHONPATH=src python3 -m validator_gauntlet run --scenario sybil --mechanism robust
-
-# Tests
-python3 -m unittest discover -s tests -v
+validator-gauntlet compare --epochs 200        # every attack x mechanism + reports
+validator-gauntlet run --scenario sybil --mechanism naive
+validator-gauntlet run --scenario colluder --mechanism correlation
+validator-gauntlet snapshot --file examples/snapshot.sn51-lium.json
+validator-gauntlet init                        # scaffold your own mechanism + config
+validator-gauntlet badge                       # SVG score badge for your README
+python3 -m unittest discover -s tests -v       # 27 tests
 ```
+
+Interactive runs open with the Armored Tau Shield banner and color-coded
+verdicts (emerald PASS, amber WARN, red FAIL); piped output, CI logs, and
+`--json` stay clean, and `--no-banner` / `--no-color` / `NO_COLOR` are
+respected.
 
 Reports are written as `report/report.md`, `report/report.json`, and a
 single-file `report/report.html` you can open or share.
@@ -206,7 +210,7 @@ src/validator_gauntlet/
   engine.py      run scenarios, compute honest/attacker shares and score
   report.py      Markdown / JSON / single-file HTML reports
   cli.py         `run` and `compare` commands
-tests/           24 unit tests (determinism, weight sums, robust > naive, reports)
+tests/           27 unit tests (determinism, weight sums, robust > naive, reports)
 examples/report/ sample report from the table above
 PROJECT_BRIEF.md hackathon brief: problem, differentiation, roadmap, demo script
 docs/ARCHITECTURE.md technical documentation + architecture diagram

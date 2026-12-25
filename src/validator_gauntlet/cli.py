@@ -8,6 +8,8 @@ from . import mechanisms
 from .config import apply_config
 from .engine import run_all, run_scenario
 from .mechanisms import MECHANISMS
+from .brand import banner, use_color, verdict
+from .scaffold import init_project, score_badge
 from .snapshot import audit_snapshot, load_snapshot, render_audit
 from .report import render_html, render_json, render_markdown
 from .scenarios import SCENARIOS
@@ -18,6 +20,8 @@ def main(argv: list[str] | None = None) -> int:
         prog="validator-gauntlet",
         description="Stress-test a Bittensor incentive mechanism against gaming miners.",
     )
+    parser.add_argument("--no-banner", action="store_true", help="hide the logo banner")
+    parser.add_argument("--no-color", action="store_true", help="disable ANSI color")
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="run one scenario against one mechanism")
@@ -28,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--config", help="JSON file tuning defense parameters")
     run.add_argument("--fail-under", type=float, metavar="SCORE",
                      help="exit 2 if the score is below SCORE (CI gate)")
+    run.add_argument("--json", action="store_true", help="print the result as JSON")
 
     compare = sub.add_parser("compare", help="run every scenario x mechanism and write reports")
     compare.add_argument("--epochs", type=int, default=200)
@@ -42,7 +47,37 @@ def main(argv: list[str] | None = None) -> int:
     snap.add_argument("--config", help="JSON file tuning defense parameters")
     snap.add_argument("--json", action="store_true", help="print the audit as JSON")
 
+    init = sub.add_parser("init", help="scaffold your mechanism template + config")
+    init.add_argument("--out-dir", default=".")
+    init.add_argument("--force", action="store_true", help="overwrite existing files")
+
+    badge = sub.add_parser("badge", help="write an SVG score badge for your README")
+    badge.add_argument("--mechanism", choices=sorted(MECHANISMS), default="task_bound")
+    badge.add_argument("--epochs", type=int, default=200)
+    badge.add_argument("--seed", type=int, default=42)
+    badge.add_argument("--out", default="gauntlet-badge.svg")
+
     args = parser.parse_args(argv)
+
+    color = use_color() and not args.no_color
+    if not args.no_banner and sys.stdout.isatty() and not getattr(args, "json", False):
+        print(banner(color=color))
+
+    if args.command == "init":
+        try:
+            written = init_project(args.out_dir, force=args.force)
+        except FileExistsError as exc:
+            parser.error(str(exc))
+        for path in written:
+            print(f"created {path}")
+        print("Next: edit my_mechanism.py, register it in MECHANISMS, run compare.")
+        return 0
+
+    if args.command == "badge":
+        r = run_scenario("gauntlet", args.mechanism, epochs=args.epochs, seed=args.seed)
+        Path(args.out).write_text(score_badge(r.score), encoding="utf-8")
+        print(f"gauntlet vs {r.mechanism}: {r.score:.1f} ({r.verdict}) -> {args.out}")
+        return 0
 
     if getattr(args, "config", None):
         try:
@@ -66,7 +101,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "run":
         r = run_scenario(args.scenario, args.mechanism, epochs=args.epochs, seed=args.seed)
-        print(f"{r.scenario} vs {r.mechanism}: score {r.score:.1f} ({r.verdict})")
+        if args.json:
+            import json
+            print(json.dumps(r.to_dict(), indent=2))
+            if args.fail_under is not None and r.score < args.fail_under:
+                return 2
+            return 0
+        print(f"{r.scenario} vs {r.mechanism}: score {r.score:.1f} ({verdict(r.verdict, color)})")
         print(f"  honest share    {r.honest_share:.1%}")
         print(f"  attacker share  {r.attacker_share:.1%}")
         print(f"  attacker #1     {r.attacker_top1_rate:.1%} of epochs")
@@ -84,8 +125,8 @@ def main(argv: list[str] | None = None) -> int:
     (out / "report.json").write_text(render_json(results), encoding="utf-8")
     (out / "report.html").write_text(render_html(results), encoding="utf-8")
     for r in results:
-        print(f"{r.scenario:<10} {r.mechanism:<7} score {r.score:5.1f} {r.verdict:<4} "
-              f"honest {r.honest_share:.1%}")
+        print(f"{r.scenario:<10} {r.mechanism:<13} score {r.score:5.1f} "
+              f"{verdict(r.verdict, color):<4} honest {r.honest_share:.1%}")
     print(f"\nReports written to {out}/report.{{md,json,html}}")
     if args.fail_under is not None:
         best = max(r.score for r in results if r.scenario == "gauntlet")

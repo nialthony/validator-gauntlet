@@ -217,6 +217,48 @@ class TestGauntlet(unittest.TestCase):
             main(["run", "--scenario", "gauntlet", "--mechanism", "task_bound",
                   "--epochs", "20", "--fail-under", "50"]), 0)
 
+    def test_banner_and_verdict_colors(self):
+        from validator_gauntlet.brand import banner, verdict
+        text = banner(color=False)
+        self.assertIn("VALIDATOR GAUNTLET", text)
+        self.assertIn("Keep the honest paid", text)
+        self.assertNotIn("\033[", text)
+        self.assertIn("\033[", banner(color=True))
+        self.assertEqual(verdict("PASS", color=False), "PASS")
+        self.assertIn("PASS", verdict("PASS", color=True))
+
+    def test_init_scaffold_and_badge(self):
+        import tempfile
+
+        from validator_gauntlet.cli import main
+        from validator_gauntlet.scaffold import init_project, score_badge
+        with tempfile.TemporaryDirectory() as tmp:
+            written = init_project(tmp)
+            self.assertEqual(len(written), 2)
+            self.assertTrue((Path(tmp) / "my_mechanism.py").exists())
+            with self.assertRaises(FileExistsError):
+                init_project(tmp)
+            self.assertEqual(main(["init", "--out-dir", tmp, "--force"]), 0)
+        badge = score_badge(77.9)
+        self.assertIn("<svg", badge)
+        self.assertIn("77.9", badge)
+        self.assertIn("#10B981", badge)
+        self.assertIn("#F87171", score_badge(19.8))
+
+    def test_run_json_output(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+
+        from validator_gauntlet.cli import main
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = main(["run", "--scenario", "colluder", "--mechanism",
+                         "correlation", "--epochs", "20", "--json"])
+        self.assertEqual(code, 0)
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["scenario"], "colluder")
+
     def test_reports_render(self):
         results = run_all(epochs=20)
         self.assertEqual(len(results), 54)  # 9 scenarios x 6 mechanisms
@@ -224,7 +266,7 @@ class TestGauntlet(unittest.TestCase):
         self.assertIn('"scenario"', render_json(results))
         html = render_html(results)
         self.assertIn("Attack your subnet", html)
-        self.assertIn("#1636e8", html)
+        self.assertIn("#10B981", html)
 
 
 if __name__ == "__main__":
