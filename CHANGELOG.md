@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.0 — echo answers act six
+
+- New `echo` mechanism: cross-epoch pairwise RMS distance clustering.
+  Noise buyers stay within sigma of the source; independent miners
+  drift apart. Noise scenario 61.3 WARN -> 86.9 PASS, honest 83.3%;
+  echo average 94.0, highest on the leaderboard; gauntlet 76.9 PASS.
+- 10 scenarios x 8 mechanisms, 31 tests.
+- SN64 Chutes contrast case study read from chain storage; live demo
+  on GitHub Pages; published on PyPI.
+
 ## v0.8.0 — the open frontier
 - Noise-injecting colluding source scenario: decorrelated buyer answers
   break answer clustering (correlation only 61.3 WARN, buyers 36.8%).

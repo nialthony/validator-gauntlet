@@ -6,6 +6,7 @@ registering it in MECHANISMS — that plugin point is the Track 2 product.
 """
 from __future__ import annotations
 
+import math
 import statistics
 from collections import Counter
 
@@ -213,6 +214,64 @@ class _ResidualTracker:
 tracker = _ResidualTracker()
 
 
+ECHO_MIN_EPOCHS = 20
+ECHO_RMS_THRESHOLD = 0.055
+
+
+class _EchoTracker:
+    """Cross-epoch pairwise distance: the noise frontier, answered.
+
+    A noise-injecting source breaks within-epoch clustering and median
+    residuals are contaminated by the buyers themselves. What noise
+    cannot hide is distance: each buyer stays within noise-sigma of the
+    source epoch after epoch, while independent miners solving the same
+    task drift apart by their combined skill variance. Miners whose
+    answers stay within ECHO_RMS_THRESHOLD RMS of each other across the
+    warm-up window form one echo cluster and split one reward. The
+    source is clustered too; that is the price, and it is small next to
+    paying three buyers for one miner's work. A source that raises its
+    noise sigma past the threshold pays for it in answer quality.
+    Stateful by design; reset() runs per scenario.
+    """
+
+    def __init__(self) -> None:
+        self.history: dict[int, list[float]] = {}
+
+    def reset(self) -> None:
+        self.history = {}
+
+    def __call__(self, subs: list[Submission]) -> dict[int, float]:
+        base = correlation(subs)
+        for s in subs:
+            self.history.setdefault(s.miner.uid, []).append(s.answer)
+        epochs_seen = min((len(v) for v in self.history.values()), default=0)
+        if epochs_seen < ECHO_MIN_EPOCHS:
+            return base
+        parent = {s.miner.uid: s.miner.uid for s in subs}
+
+        def find(uid: int) -> int:
+            while parent[uid] != uid:
+                parent[uid] = parent[parent[uid]]
+                uid = parent[uid]
+            return uid
+
+        uids = [s.miner.uid for s in subs]
+        for i, uid_a in enumerate(uids):
+            for uid_b in uids[i + 1:]:
+                ha, hb = self.history[uid_a], self.history[uid_b]
+                n = min(len(ha), len(hb))
+                rms = math.sqrt(
+                    sum((ha[-n:][k] - hb[-n:][k]) ** 2 for k in range(n)) / n)
+                if rms < ECHO_RMS_THRESHOLD:
+                    parent[find(uid_a)] = find(uid_b)
+        cluster_size = Counter(find(uid) for uid in uids)
+        raw = {uid: base[uid] / cluster_size[find(uid)] for uid in uids}
+        return _normalize(raw)
+
+
+echo = _EchoTracker()
+
+
 MECHANISMS = {
     "naive": naive_consensus,
     "robust": robust_gold,
@@ -221,6 +280,7 @@ MECHANISMS = {
     "task_bound": task_bound,
     "correlation": correlation,
     "tracker": tracker,
+    "echo": echo,
 }
 
 MECHANISM_DESCRIPTIONS = {
@@ -231,4 +291,5 @@ MECHANISM_DESCRIPTIONS = {
     "task_bound": "Canary bound into a per-miner task variant (stripped labels still solve the wrong variant)",
     "correlation": "Task binding + correlated-work cluster split (transformed copies still cluster)",
     "tracker": "Correlation + cross-epoch residual tracking (decorrelated buyers still track the source)",
+    "echo": "Correlation + cross-epoch echo distance (noise buyers stay within sigma of the source)",
 }

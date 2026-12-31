@@ -48,7 +48,7 @@ validator-gauntlet snapshot --file examples/snapshot.sn51-lium.json
 validator-gauntlet init                        # scaffold your own mechanism + config
 validator-gauntlet badge                       # SVG score badge for your README
 validator-gauntlet leaderboard                 # rank all mechanisms
-python3 -m unittest discover -s tests -v       # 29 tests
+python3 -m unittest discover -s tests -v       # 31 tests
 ```
 
 Interactive runs open with the Armored Tau Shield banner and color-coded
@@ -123,19 +123,27 @@ miners sometimes, so on the full gauntlet it scores 76.0 PASS against
 task binding's 77.9 — a specialist defense, priced honestly.
 Work can be transformed. Correlation can't hide.
 
-Act six is the open frontier, and we ship it unsolved on purpose: a
-noise-injecting source decorrelates each buyer's answer enough to break
-clustering (correlation only 61.3 WARN, buyers still take 36.8%). A
-cross-epoch residual tracker — buyers still track the source miner's
-residual over time — cannot separate them from honest miners who
-genuinely agree without punishing the honest (gauntlet 77.1 at the safe
-threshold, noise still 61.3). The leaderboard command ranks every
-mechanism so the tradeoff stays visible:
+Act six was the open frontier: a noise-injecting source decorrelates
+each buyer's answer enough to break clustering (correlation only 61.3
+WARN, buyers still take 36.8%), and a cross-epoch residual tracker
+cannot separate buyers from honest miners who genuinely agree without
+punishing the honest. What noise cannot hide is distance. Each buyer
+stays within noise-sigma of the source epoch after epoch, while
+independent miners drift apart by their combined skill variance. Echo
+scoring clusters miners whose answers stay within 0.055 RMS of each
+other across epochs and splits one reward across the cluster: noise
+flips to **86.9 PASS**, honest keep 83.3%, and echo posts the highest
+average on the board (94.0). The honest price: the source miner is
+clustered with its buyers, and a source that raises its noise sigma
+past the threshold pays for the escape in answer quality. The
+leaderboard command ranks every mechanism so the tradeoff stays
+visible:
 
 ```
 mechanism      gauntlet  average  worst scenario
 task_bound         77.9     87.2  noise 59.6
 tracker            77.1     90.8  noise 61.3
+echo               76.9     94.0  gauntlet 76.9
 correlation        76.0     90.2  noise 61.3
 canary             53.3     81.0  gauntlet 53.3
 commit_reveal      52.8     77.1  gauntlet 52.8
@@ -143,7 +151,7 @@ robust             46.3     73.8  gauntlet 46.3
 naive              19.8     51.6  sybil 17.1
 ```
 
-## The six reference mechanisms
+## The eight reference mechanisms
 
 - **naive** — closeness to median consensus + speed bonus. The common
   first draft, and the cautionary tale.
@@ -161,6 +169,8 @@ naive              19.8     51.6  sybil 17.1
   Catches colluding sources that transform answers per buyer.
 - **tracker** — correlation plus cross-epoch residual tracking: buyers
   who decorrelate still track the source miner's residual over time.
+- **echo** — correlation plus cross-epoch echo distance: noise buyers
+  stay within sigma of the source, independent miners drift apart.
 
 ## Use it on your subnet
 
@@ -224,7 +234,7 @@ def my_mechanism(subs):
 - **insider** — 3 miners get the best honest answer leaked pre-reveal and commit on time
 - **stripper** — 3 insiders strip the source canary and echo their own
 - **colluder** — 3 buyers get the best answer transformed into their own task variant
-- **noise** — 3 buyers get decorrelated transformed answers (open frontier)
+- **noise** — 3 buyers get decorrelated transformed answers (act six, answered by echo)
 - **gauntlet** — all of the above at once against 5 honest miners
 
 ## Project structure

@@ -28,7 +28,7 @@ flowchart LR
 |---|---|
 | `models.py` | `Miner` and `Submission` dataclasses. A submission carries answer, fingerprint, latency, age, quality, commit tick, canary owner, and variant owner. |
 | `scenarios.py` | Miner populations and per-epoch submissions for the 10 attack scenarios. |
-| `mechanisms.py` | The 7 reference scoring mechanisms; each maps submissions to non-negative weights summing to 1. |
+| `mechanisms.py` | The 8 reference scoring mechanisms; each maps submissions to non-negative weights summing to 1. |
 | `commit.py` | Commit-reveal primitives: `sha256(miner:answer:salt)` commitments and provenance factors. |
 | `engine.py` | Runs a scenario × mechanism pair over N seeded epochs; aggregates honest reward share and honest top-rank rate into a 0–100 score. |
 | `report.py` | Renders results as Markdown, JSON, and a single-file HTML report. |
@@ -38,7 +38,7 @@ flowchart LR
 | `scaffold.py` | `init` scaffolds a starter mechanism and config. |
 | `cli.py` | `run`, `compare`, `leaderboard`, `snapshot`, `init`, and `badge` commands. |
 
-29 unit tests, CI on Python 3.10–3.13.
+31 unit tests, CI on Python 3.10–3.13.
 
 ## Scoring
 
@@ -99,6 +99,12 @@ score = 70% × honest reward share + 30% × honest top-rank rate
    at 61.3 WARN. Lower thresholds destroy the gauntlet score because
    honest residuals correlate too.
 
+8. **Echo** — cross-epoch pairwise RMS distance clustering (warm-up 20
+   epochs, threshold 0.055). Noise buyers stay within sigma of the
+   source; independent miners drift apart by combined skill variance.
+   Noise flips 61.3 WARN -> **86.9 PASS**, honest 83.3%, average 94.0
+   across all scenarios, gauntlet 76.9 PASS.
+
 > Timing proves when. Canaries prove whose. Binding proves the work.
 > Work can be transformed. Correlation can't hide.
 
@@ -112,7 +118,7 @@ def my_mechanism(submissions: list[Submission]) -> dict[int, float]:
 ```
 
 Register it alongside the reference mechanisms and run `compare` to see it
-attacked by all 10 scenarios next to the seven baselines.
+attacked by all 10 scenarios next to the eight baselines.
 
 ## How a subnet owner uses it
 

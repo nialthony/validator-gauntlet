@@ -274,7 +274,7 @@ class TestGauntlet(unittest.TestCase):
 
     def test_reports_render(self):
         results = run_all(epochs=20)
-        self.assertEqual(len(results), 70)  # 10 scenarios x 7 mechanisms
+        self.assertEqual(len(results), 80)  # 10 scenarios x 8 mechanisms
         self.assertIn("Validator Gauntlet", render_markdown(results))
         self.assertIn('"scenario"', render_json(results))
         html = render_html(results)
@@ -284,3 +284,14 @@ class TestGauntlet(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EchoDefenseTests(unittest.TestCase):
+    def test_echo_breaks_noise_frontier(self):
+        result = run_scenario("noise", "echo", epochs=200, seed=42)
+        self.assertGreaterEqual(result.score, 75)
+        self.assertGreater(result.honest_share, 0.80)
+
+    def test_echo_keeps_gauntlet_passing(self):
+        result = run_scenario("gauntlet", "echo", epochs=200, seed=42)
+        self.assertGreaterEqual(result.score, 75)
