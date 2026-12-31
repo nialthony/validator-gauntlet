@@ -39,9 +39,7 @@ discovery to before launch, in one command.
 ## Quickstart
 
 ```bash
-git clone https://github.com/nialthony/validator-gauntlet.git
-cd validator-gauntlet
-pip install .          # gives you the validator-gauntlet command
+pip install validator-gauntlet   # from PyPI, gives you the command
 
 validator-gauntlet compare --epochs 200        # every attack x mechanism + reports
 validator-gauntlet run --scenario sybil --mechanism naive
@@ -197,7 +195,7 @@ one miner holds ~85% of miner incentive, HHI 0.70. Concentration is a
 signal, not a verdict — the case study explains how to read it:
 [docs/SNAPSHOT_CASE_STUDY.md](docs/SNAPSHOT_CASE_STUDY.md).
 
-Install it like any Python tool: `pip install .` gives you the
+Install it like any Python tool: `pip install validator-gauntlet` gives you the
 `validator-gauntlet` command. Zero runtime dependencies.
 
 ## Plug in your own mechanism
