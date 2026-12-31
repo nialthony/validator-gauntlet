@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validator Gauntlet. Attack your subnet before miners do.</title>
+<meta name="description" content="Adversarial stress tester for Bittensor subnet incentive mechanisms. 10 attacks, 7 defenses, honest reward share measured.">
+<style>
+:root{--bg:#09090B;--zinc:#18181B;--line:#27272A;--white:#FFFFFF;--silver:#D4D4D8;--muted:#A1A1AA;--em:#10B981;--red:#EF4444;--amber:#F59E0B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--silver);font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 48px;text-align:center}
+header img{width:120px;height:120px}
+h1{color:var(--white);font-size:clamp(34px,6vw,56px);letter-spacing:.04em;margin:20px 0 8px}
+.tag{font-size:clamp(16px,2.6vw,21px);color:var(--silver)}
+.pitch{color:var(--em);margin-top:14px;font-size:15px}
+.btns{margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border:1px solid var(--em);border-radius:10px;color:var(--em);text-decoration:none;font-weight:600}
+.btn.solid{background:var(--em);color:#04150E}
+.btn:hover{opacity:.85}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{color:var(--white);font-size:26px;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:24px;max-width:720px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+td.num{font-family:"JetBrains Mono",monospace}
+.pass{color:var(--em);font-weight:700}.fail{color:var(--red);font-weight:700}.warn{color:var(--amber);font-weight:700}
+.bar{height:8px;background:var(--zinc);border-radius:4px;min-width:90px}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--em)}
+.bar i.f{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--zinc);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{color:var(--white);font-size:17px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px}
+.score{font-family:"JetBrains Mono",monospace;font-size:20px;margin-top:14px;color:var(--silver)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:24px 0}
+.stat{background:var(--zinc);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
+.stat b{display:block;color:var(--white);font-size:30px;font-family:"JetBrains Mono",monospace}
+.stat span{color:var(--muted);font-size:13px}
+pre{background:#0E0E11;border:1px solid var(--line);border-radius:12px;padding:20px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--silver);margin:14px 0}
+pre .c{color:var(--muted)}
+footer{padding:40px 0 64px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+a{color:var(--em)}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img src="https://raw.githubusercontent.com/nialthony/validator-gauntlet/main/assets/brand/icon-dark.png" alt="Validator Gauntlet shield logo">
+<h1>VALIDATOR GAUNTLET</h1>
+<p class="tag">Attack your subnet before miners do. Keep the honest paid.</p>
+<p class="pitch mono">Timing proves when. Canaries prove whose. Binding proves the work.</p>
+<div class="btns">
+<a class="btn solid" href="https://github.com/nialthony/validator-gauntlet">GitHub repo</a>
+<a class="btn" href="https://youtu.be/vhi0XJ5RtY8">Watch the demo</a>
+<a class="btn" href="https://www.hackquest.io/projects/Validator-Gauntlet">HackQuest project</a>
+</div>
+</header>
+
+<section>
+<h2>Seven defenses, same gauntlet</h2>
+<p class="sub">Every mechanism faces all ten attacks at once, seed 42, 200 epochs. Score is 70% honest reward share plus 30% honest top-rank rate. Naive consensus scoring leaves honest miners 27.3% of rewards.</p>
+<table>
+<tr><th>Mechanism</th><th>Gauntlet</th><th></th><th>Average</th><th>Worst scenario</th><th>Verdict</th></tr>
+<tr><td>task_bound</td><td class="num">77.9</td><td><div class="bar"><i style="width:78%"></i></div></td><td class="num">87.2</td><td>noise 59.6</td><td class="pass">PASS</td></tr>
+<tr><td>tracker</td><td class="num">77.1</td><td><div class="bar"><i style="width:77%"></i></div></td><td class="num">90.8</td><td>noise 61.3</td><td class="pass">PASS</td></tr>
+<tr><td>correlation</td><td class="num">76.0</td><td><div class="bar"><i style="width:76%"></i></div></td><td class="num">90.2</td><td>noise 61.3</td><td class="pass">PASS</td></tr>
+<tr><td>canary</td><td class="num">53.3</td><td><div class="bar"><i class="f" style="width:53%"></i></div></td><td class="num">81.0</td><td>gauntlet 53.3</td><td class="fail">FAIL</td></tr>
+<tr><td>commit_reveal</td><td class="num">52.8</td><td><div class="bar"><i class="f" style="width:53%"></i></div></td><td class="num">77.1</td><td>gauntlet 52.8</td><td class="fail">FAIL</td></tr>
+<tr><td>robust</td><td class="num">46.3</td><td><div class="bar"><i class="f" style="width:46%"></i></div></td><td class="num">73.8</td><td>gauntlet 46.3</td><td class="fail">FAIL</td></tr>
+<tr><td>naive</td><td class="num">19.8</td><td><div class="bar"><i class="f" style="width:20%"></i></div></td><td class="num">51.6</td><td>sybil 17.1</td><td class="fail">FAIL</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Six acts</h2>
+<p class="sub">Each defense answers one attacker, and each attacker answers back. The last act is an open frontier, named rather than hidden.</p>
+<div class="cards">
+<div class="card"><h3>Copycat, then commit-reveal</h3><p>Copycats steal the best answer and get paid for it. Hash first, reveal later: the copycat leak falls from 13.5% to 2.3%.</p><p class="score">87.7 <span class="pass">&rarr; 97.8 PASS</span></p></div>
+<div class="card"><h3>Insider leak, then canaries</h3><p>An insider gets the best answer before reveal and commits on time. Timing cannot tell. Personalized task tags can.</p><p class="score">59.5 WARN <span class="pass">&rarr; 95.8 PASS</span></p></div>
+<div class="card"><h3>Canary-stripper, then task binding</h3><p>Labels can be stripped. So bind the task itself: each miner solves their own variant, and a borrowed answer fits nobody else.</p><p class="score">61.5 WARN <span class="pass">&rarr; 95.8 PASS</span></p></div>
+<div class="card"><h3>Colluding source, then correlation</h3><p>One source transforms the answer into every buyer variant. Provenance checks all pass. Work can be transformed. Correlation cannot hide.</p><p class="score">62.4 WARN <span class="pass">&rarr; 87.2 PASS</span></p></div>
+<div class="card"><h3>Noise source, the open frontier</h3><p>Inject independent noise and the clustering breaks. A cross-epoch residual tracker cannot separate decorrelated buyers from honest agreement without punishing the honest. We name the frontier.</p><p class="score"><span class="warn">61.3 WARN</span></p></div>
+<div class="card"><h3>Ten attacks at once</h3><p>Copycat, Sybil, poison, stale, freeloader, insider, stripper, colluder, noise, and the full gauntlet. Only task binding tops it, honest miners keeping 70.1%.</p><p class="score">19.8 FAIL <span class="pass">&rarr; 77.9 PASS</span></p></div>
+</div>
+</section>
+
+<section>
+<h2>Pointed at a real subnet</h2>
+<p class="sub">The snapshot auditor reads a metagraph export and measures emission concentration and answer clustering. On SN51 (lium.io), live data from the public Taostats metagraph, one miner held about 85% of miner incentive. Concentration is a signal, not a verdict.</p>
+<div class="stats">
+<div class="stat"><b>~85%</b><span>one miner, incentive share</span></div>
+<div class="stat"><b>0.700</b><span>HHI concentration</span></div>
+<div class="stat"><b>0.891</b><span>Gini coefficient</span></div>
+<div class="stat"><b>43 / 50</b><span>hotkeys, one prefix</span></div>
+</div>
+<pre><span class="c"># reproduce the audit</span>
+validator-gauntlet snapshot --file examples/snapshot.sn51-lium.json</pre>
+</section>
+
+<section>
+<h2>Try it on your subnet</h2>
+<p class="sub">Zero dependencies, Python 3.10 or newer, no wallet and no node. Same seed, same numbers, every run.</p>
+<pre>git clone https://github.com/nialthony/validator-gauntlet
+cd validator-gauntlet &amp;&amp; pip install .
+
+validator-gauntlet leaderboard
+validator-gauntlet compare
+validator-gauntlet init            <span class="c"># scaffold your own mechanism</span>
+validator-gauntlet run --fail-under 75   <span class="c"># CI gate, exit 2 below score</span>
+validator-gauntlet snapshot --file metagraph.json</pre>
+</section>
+
+<footer>
+<p>10 attacks &times; 7 mechanisms &middot; 29 tests &middot; CI green on Python 3.10 to 3.13 &middot; zero dependencies &middot; MIT</p>
+<p>Built for the 2026 Bittensor Global Hackathon, Track 2: Developer Tools &amp; Infrastructure.</p>
+</footer>
+</div>
+</body>
+</html>
