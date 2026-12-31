@@ -1,0 +1,256 @@
+{
+  "netuid": 64,
+  "block": 9840134,
+  "miners": [
+    {
+      "uid": 207,
+      "emission": 0.20933,
+      "hotkey": "5CSa1rZAzh8Nf9nT9wMBghE6DPzTFoEdWZaRXD6mdVBkVJhw"
+    },
+    {
+      "uid": 14,
+      "emission": 0.162114,
+      "hotkey": "5CSng9xqwnpdDjMvYM6sSdUkGX599cj5Xo3sqKNpUatgRXkr"
+    },
+    {
+      "uid": 52,
+      "emission": 0.095272,
+      "hotkey": "5DSNQRRFBsmpw9Ez36rj3816XdTq9b7rsdq27KhmbKKcUtJj"
+    },
+    {
+      "uid": 194,
+      "emission": 0.080576,
+      "hotkey": "5FEm1meweWcvYcsWUZi6gto8i1F3GtVGQqzqAtMkvgntBovj"
+    },
+    {
+      "uid": 254,
+      "emission": 0.069512,
+      "hotkey": "5CXtLcdfx14eBZbZvpqXjPPrknw2rgwwGBnHZcZJr34wJdfu"
+    },
+    {
+      "uid": 73,
+      "emission": 0.067391,
+      "hotkey": "5CcK3MtAA3vX51fK5NY3MafqThMXrbnoX6GCBu1iWGs4imwL"
+    },
+    {
+      "uid": 145,
+      "emission": 0.066475,
+      "hotkey": "5FEqkBXYvYxWA4yvGBMPuAcXA8Egj44KbtQkyzFRRMe3zir5"
+    },
+    {
+      "uid": 127,
+      "emission": 0.062553,
+      "hotkey": "5CLbM842Je1U2hWG78DgVszwM7Cb4C4gSMfuAWqkHVfwyUc5"
+    },
+    {
+      "uid": 8,
+      "emission": 0.039785,
+      "hotkey": "5CUQK1orC4gBwCwV36AtSvHX4ZDJzqF2ibeWmw69usiG277u"
+    },
+    {
+      "uid": 82,
+      "emission": 0.035771,
+      "hotkey": "5G6wUYjqDJJXUkc5NWT2piydQSBJFuVak9mtCPMUqwByDGzc"
+    },
+    {
+      "uid": 228,
+      "emission": 0.034932,
+      "hotkey": "5FAE5ByHSsV6VKFB8yy2YjG4K3rfUEd17XmktFh4DgG8qufX"
+    },
+    {
+      "uid": 21,
+      "emission": 0.024997,
+      "hotkey": "5EUtk2S5cVnvayVEP9oya56sJwVENaWvD3FyrmDETdu4ri6a"
+    },
+    {
+      "uid": 125,
+      "emission": 0.024661,
+      "hotkey": "5ECA8dQkwJMd4jKTSZHXS19SRZ8N1wQyiXFbr7o2Dy3Rjmzy"
+    },
+    {
+      "uid": 29,
+      "emission": 0.019839,
+      "hotkey": "5HGZ5W1CaCn8JWbmdX1JA7TMxV139yVmiDCk2uQGgqmFKdSX"
+    },
+    {
+      "uid": 110,
+      "emission": 0.006791,
+      "hotkey": "5Eex5C9wHUGBKfEi6ZzAyXKbXEnqjUydhbF6pLiEahTtV1gC"
+    },
+    {
+      "uid": 0,
+      "emission": 0.0,
+      "hotkey": "5HBVJB4RVZVt7F18qUMmu9k7YXovJB9pHDgG7GQ6fEB6325q"
+    },
+    {
+      "uid": 1,
+      "emission": 0.0,
+      "hotkey": "5DU1dvXbvjVRs5omKrbZzLNB6ZL9uNnzQrS1H8MFcSdFS7ww"
+    },
+    {
+      "uid": 2,
+      "emission": 0.0,
+      "hotkey": "5FRwjXR2iHq8F2tL3ds6kQL1thSk2AdYgyEN2BDP96efmMM7"
+    },
+    {
+      "uid": 3,
+      "emission": 0.0,
+      "hotkey": "5CX1r2acXG2vYueZfCzvDNnFwQXV16ZxpJwNtaka57y3PGTf"
+    },
+    {
+      "uid": 4,
+      "emission": 0.0,
+      "hotkey": "5FCs96c3q4kfSmjGSb7oV8kCLTbJH7kY3JBTx8RLa28pT5bA"
+    },
+    {
+      "uid": 5,
+      "emission": 0.0,
+      "hotkey": "5Ef1hL2hLTWPa73HWKZopZT6d4FnNiAYUDiDpRHTcX1StfTD"
+    },
+    {
+      "uid": 6,
+      "emission": 0.0,
+      "hotkey": "5FLoWCDovMPeH3Gv4syQSZ8TuKcMv6N27g8diDU8zJSeRv8m"
+    },
+    {
+      "uid": 7,
+      "emission": 0.0,
+      "hotkey": "5FexvUf5sYp7dPxpiDN6cJ1dXANHx5GFczgjUiGKJtPSEJAz"
+    },
+    {
+      "uid": 9,
+      "emission": 0.0,
+      "hotkey": "5FgeTSnuqS7Des6e5XV13GV97rZRpcLQy27fi546Ei6K4ZcD"
+    },
+    {
+      "uid": 10,
+      "emission": 0.0,
+      "hotkey": "5CQ6omfJWs8ibubGmfinPjPfL4DvZSzs5i9TnGVJSqaYMnuR"
+    },
+    {
+      "uid": 11,
+      "emission": 0.0,
+      "hotkey": "5E5MHS2MyjWZ4qA4g7MCGjGouZMkPfUTaxsqPUG1oPfN7KiP"
+    },
+    {
+      "uid": 12,
+      "emission": 0.0,
+      "hotkey": "5ECgnvEGsoxAoPWqjuyo7CMpg2MnKXrQEwpsmdsdbawTXUTo"
+    },
+    {
+      "uid": 13,
+      "emission": 0.0,
+      "hotkey": "5Df98b8d4u387BnbANZwNJpy8pjiJLdjQCeMLq92VK7kRfJ6"
+    },
+    {
+      "uid": 15,
+      "emission": 0.0,
+      "hotkey": "5CfBJuxB1ak1KbxME8pVZw3UGF6yBqtBaCoT34qTdfWeLsv9"
+    },
+    {
+      "uid": 16,
+      "emission": 0.0,
+      "hotkey": "5Gc3SD4VruiPQP1DwWt8zfkYiJ9kYXBWiUdchSKjdBkSVE3C"
+    },
+    {
+      "uid": 17,
+      "emission": 0.0,
+      "hotkey": "5CcVoVExsWeDS5YwoDQvhLBMQQ1EWfpSWBD8at3wp3PfWTz4"
+    },
+    {
+      "uid": 18,
+      "emission": 0.0,
+      "hotkey": "5Fuv2YiDyq6wFSZMvig9uLfkoLoFUhrFPxYv4fdnwtNnj29p"
+    },
+    {
+      "uid": 19,
+      "emission": 0.0,
+      "hotkey": "5E2KK6DQv8VjgunR9QZfbTCTBuaq3Zf7gG4KcDzaR8mKitKR"
+    },
+    {
+      "uid": 20,
+      "emission": 0.0,
+      "hotkey": "5D4jXjPAAc8Frur2BkNKTi5Nx1EqGGNUN8fLRjogwhu9yhgb"
+    },
+    {
+      "uid": 22,
+      "emission": 0.0,
+      "hotkey": "5DnvAgAVykQFmgTSwLXTHpzfmi6W32VtV8L1D9yxSmtThWPb"
+    },
+    {
+      "uid": 23,
+      "emission": 0.0,
+      "hotkey": "5EJ4p2AAD436S2R9SMya4pzRuREJg1bzme1firC9su541mSy"
+    },
+    {
+      "uid": 24,
+      "emission": 0.0,
+      "hotkey": "5EsrVWkttitfeB4wuLmJHQqhdDbm7osQRSUMsHAm2wFyMAMZ"
+    },
+    {
+      "uid": 25,
+      "emission": 0.0,
+      "hotkey": "5CerCWxuYmRRhxS35EfXRshpzgX6xY6zqzX8b6pCECyqgWht"
+    },
+    {
+      "uid": 26,
+      "emission": 0.0,
+      "hotkey": "5GE6WGGGFS1m5htA5MJ7vWwF1XzQBJmudLuRTmCdCWosGq4j"
+    },
+    {
+      "uid": 27,
+      "emission": 0.0,
+      "hotkey": "5EvVq8F8MQn1ni6rmtWLZuF2UAaMffexEp85ud83hp679dhr"
+    },
+    {
+      "uid": 28,
+      "emission": 0.0,
+      "hotkey": "5ExtpraaqgQRLAFY3vYm6Xh2kTab7EpphxoJ7EnjUYJfaWf7"
+    },
+    {
+      "uid": 30,
+      "emission": 0.0,
+      "hotkey": "5DyAu6CQ9mgemtpgqGPL7ufikVSiR5wdwDnTR51UvBdSisiC"
+    },
+    {
+      "uid": 31,
+      "emission": 0.0,
+      "hotkey": "5CtReDEGELvvaHWR3g6oc63qk6x3tSGLbaFjvUuVSYbvSMuX"
+    },
+    {
+      "uid": 32,
+      "emission": 0.0,
+      "hotkey": "5HQMmCYzr3sU2785h4YuBr1YPLq5cd6Y8APvycuZa8uQzyhF"
+    },
+    {
+      "uid": 33,
+      "emission": 0.0,
+      "hotkey": "5E4yAdevHdL9aLA9ve9onbTqXw2AKWvWj6X1bgvBzZNUdb2n"
+    },
+    {
+      "uid": 34,
+      "emission": 0.0,
+      "hotkey": "5GWgPdXCmCKwY5A5Ls56Xj4rhcbZYCCKEgtiZFHxZ1PDFgh1"
+    },
+    {
+      "uid": 35,
+      "emission": 0.0,
+      "hotkey": "5G6kS8MfjN1Hcgb5h6VgrNb29XYGsvBPbK38XkgC8VfEir5V"
+    },
+    {
+      "uid": 36,
+      "emission": 0.0,
+      "hotkey": "5CcUiN1WnGWZdpYgc96wbXJRGzSJBjK6yTRdz3eUkcVNNUGF"
+    },
+    {
+      "uid": 37,
+      "emission": 0.0,
+      "hotkey": "5GZGcAoQCNF2NR54pnR58SCoUYBJF6WNfQcx2fhCrtPyL5MZ"
+    },
+    {
+      "uid": 38,
+      "emission": 0.0,
+      "hotkey": "5EAZ2NmDV5Pvz9CwFpRR2p8eXeAmoiX9CcGia31gHKG8AVW9"
+    }
+  ]
+}

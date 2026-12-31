@@ -192,7 +192,10 @@ JSON (see `examples/gauntlet.config.example.json`) and pass `--config`.
 
 We ran this auditor on a live subnet (SN51 lium.io, block ~9,797,420):
 one miner holds ~85% of miner incentive, HHI 0.70. Concentration is a
-signal, not a verdict — the case study explains how to read it:
+signal, not a verdict. The same auditor on SN64 Chutes, read straight
+from chain storage, shows the opposite shape (top miner 20.9%, HHI
+0.109, all hotkey prefixes distinct). The case study explains how to
+read both:
 [docs/SNAPSHOT_CASE_STUDY.md](docs/SNAPSHOT_CASE_STUDY.md).
 
 Install it like any Python tool: `pip install validator-gauntlet` gives you the
