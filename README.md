@@ -18,12 +18,15 @@
 Validator Gauntlet is an adversarial stress tester for Bittensor subnet
 incentive mechanisms. It simulates gaming miners — copycats, Sybil clusters,
 poisoned answers, stale replay, fast freeloaders, pre-reveal insiders,
-canary-strippers, colluding sources — against a scoring
+canary-strippers, colluding sources, noise-injecting sources — against a scoring
 mechanism and reports how much reward leaks away from honest miners.
 
 Built for the **2026 Bittensor Global Hackathon, Track 2: Developer Tools
 and Infrastructure**. No wallet, no TAO, no node required: pure Python
 standard library, deterministic seeds, reproducible reports.
+
+**Live demo:** https://nialthony.github.io/validator-gauntlet/ ·
+**Demo video:** https://youtu.be/vhi0XJ5RtY8
 
 ## Why this exists
 

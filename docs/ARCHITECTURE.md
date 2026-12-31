@@ -27,14 +27,18 @@ flowchart LR
 | Module | Responsibility |
 |---|---|
 | `models.py` | `Miner` and `Submission` dataclasses. A submission carries answer, fingerprint, latency, age, quality, commit tick, canary owner, and variant owner. |
-| `scenarios.py` | Miner populations and per-epoch submissions for the 8 attack scenarios. |
-| `mechanisms.py` | The 5 reference scoring mechanisms; each maps submissions to non-negative weights summing to 1. |
+| `scenarios.py` | Miner populations and per-epoch submissions for the 10 attack scenarios. |
+| `mechanisms.py` | The 7 reference scoring mechanisms; each maps submissions to non-negative weights summing to 1. |
 | `commit.py` | Commit-reveal primitives: `sha256(miner:answer:salt)` commitments and provenance factors. |
 | `engine.py` | Runs a scenario × mechanism pair over N seeded epochs; aggregates honest reward share and honest top-rank rate into a 0–100 score. |
 | `report.py` | Renders results as Markdown, JSON, and a single-file HTML report. |
-| `cli.py` | `run` a single matchup or `compare` every attack against every mechanism. |
+| `snapshot.py` | Metagraph snapshot auditor: emission concentration (HHI, Gini), duplicate and correlated answer clusters. |
+| `config.py` | JSON config for fairness knobs; unknown keys rejected so typos fail loudly. |
+| `brand.py` | CLI banner and colored verdicts; interactive terminals only. |
+| `scaffold.py` | `init` scaffolds a starter mechanism and config. |
+| `cli.py` | `run`, `compare`, `leaderboard`, `snapshot`, `init`, and `badge` commands. |
 
-Total: ~630 lines of Python, 20 unit tests, CI on Python 3.10–3.13.
+29 unit tests, CI on Python 3.10–3.13.
 
 ## Scoring
 
@@ -60,7 +64,7 @@ score = 70% × honest reward share + 30% × honest top-rank rate
 | colluder | Colluding source transforms the answer into each buyer's variant. |
 | gauntlet | All attacks at once. |
 
-## Reference mechanisms (the five acts)
+## Reference mechanisms (six acts)
 
 1. **Naive consensus** — closeness to median + speed bonus. What most
    first-draft subnets ship. Full gauntlet: **19.8 FAIL**, honest keep 27.3%.
@@ -89,6 +93,12 @@ score = 70% × honest reward share + 30% × honest top-rank rate
    82.0%). Tradeoff, priced honestly: correlation costs a little on the
    full gauntlet (76.0 vs task-bound's 77.9).
 
+7. **Tracker** — stateful cross-epoch residual correlation (warm-up 12
+   epochs, Pearson threshold 0.9). Matches correlation on the colluder
+   (87.2 PASS) and scores 77.1 on the gauntlet, but noise buyers stay
+   at 61.3 WARN. Lower thresholds destroy the gauntlet score because
+   honest residuals correlate too.
+
 > Timing proves when. Canaries prove whose. Binding proves the work.
 > Work can be transformed. Correlation can't hide.
 
@@ -102,7 +112,7 @@ def my_mechanism(submissions: list[Submission]) -> dict[int, float]:
 ```
 
 Register it alongside the reference mechanisms and run `compare` to see it
-attacked by all 8 scenarios next to the five baselines.
+attacked by all 10 scenarios next to the seven baselines.
 
 ## How a subnet owner uses it
 
