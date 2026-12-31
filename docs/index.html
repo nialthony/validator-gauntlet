@@ -68,6 +68,7 @@ a{color:var(--em)}
 <tr><th>Mechanism</th><th>Gauntlet</th><th></th><th>Average</th><th>Worst scenario</th><th>Verdict</th></tr>
 <tr><td>task_bound</td><td class="num">77.9</td><td><div class="bar"><i style="width:78%"></i></div></td><td class="num">87.2</td><td>noise 59.6</td><td class="pass">PASS</td></tr>
 <tr><td>tracker</td><td class="num">77.1</td><td><div class="bar"><i style="width:77%"></i></div></td><td class="num">90.8</td><td>noise 61.3</td><td class="pass">PASS</td></tr>
+<tr><td>echo</td><td class="num">76.9</td><td><div class="bar"><i style="width:77%"></i></div></td><td class="num">94.0</td><td>gauntlet 76.9</td><td class="pass">PASS</td></tr>
 <tr><td>correlation</td><td class="num">76.0</td><td><div class="bar"><i style="width:76%"></i></div></td><td class="num">90.2</td><td>noise 61.3</td><td class="pass">PASS</td></tr>
 <tr><td>canary</td><td class="num">53.3</td><td><div class="bar"><i class="f" style="width:53%"></i></div></td><td class="num">81.0</td><td>gauntlet 53.3</td><td class="fail">FAIL</td></tr>
 <tr><td>commit_reveal</td><td class="num">52.8</td><td><div class="bar"><i class="f" style="width:53%"></i></div></td><td class="num">77.1</td><td>gauntlet 52.8</td><td class="fail">FAIL</td></tr>
@@ -78,13 +79,13 @@ a{color:var(--em)}
 
 <section>
 <h2>Six acts</h2>
-<p class="sub">Each defense answers one attacker, and each attacker answers back. The last act is an open frontier, named rather than hidden.</p>
+<p class="sub">Each defense answers one attacker, and each attacker answers back. The last act was an open frontier. Echo distance closed it.</p>
 <div class="cards">
 <div class="card"><h3>Copycat, then commit-reveal</h3><p>Copycats steal the best answer and get paid for it. Hash first, reveal later: the copycat leak falls from 13.5% to 2.3%.</p><p class="score">87.7 <span class="pass">&rarr; 97.8 PASS</span></p></div>
 <div class="card"><h3>Insider leak, then canaries</h3><p>An insider gets the best answer before reveal and commits on time. Timing cannot tell. Personalized task tags can.</p><p class="score">59.5 WARN <span class="pass">&rarr; 95.8 PASS</span></p></div>
 <div class="card"><h3>Canary-stripper, then task binding</h3><p>Labels can be stripped. So bind the task itself: each miner solves their own variant, and a borrowed answer fits nobody else.</p><p class="score">61.5 WARN <span class="pass">&rarr; 95.8 PASS</span></p></div>
 <div class="card"><h3>Colluding source, then correlation</h3><p>One source transforms the answer into every buyer variant. Provenance checks all pass. Work can be transformed. Correlation cannot hide.</p><p class="score">62.4 WARN <span class="pass">&rarr; 87.2 PASS</span></p></div>
-<div class="card"><h3>Noise source, the open frontier</h3><p>Inject independent noise and the clustering breaks. A cross-epoch residual tracker cannot separate decorrelated buyers from honest agreement without punishing the honest. We name the frontier.</p><p class="score"><span class="warn">61.3 WARN</span></p></div>
+<div class="card"><h3>Noise source, answered by echo</h3><p>Inject independent noise and the clustering breaks. But noise cannot hide distance: buyers stay within sigma of the source epoch after epoch, independent miners drift apart. Echo clusters by cross-epoch distance.</p><p class="score"><span class="warn">61.3 WARN</span> -&gt; <span class="pass">86.9 PASS</span></p></div>
 <div class="card"><h3>Ten attacks at once</h3><p>Copycat, Sybil, poison, stale, freeloader, insider, stripper, colluder, noise, and the full gauntlet. Only task binding tops it, honest miners keeping 70.1%.</p><p class="score">19.8 FAIL <span class="pass">&rarr; 77.9 PASS</span></p></div>
 </div>
 </section>
